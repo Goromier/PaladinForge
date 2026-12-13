@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Paladin Guide
+## Title-deDE: Paladin-Guide
+## IconTexture: Interface\AddOns\TankGuide\Logo
+## Notes: Paladin guides in game (WoW Forever): Protection, Holy, Shockadin and Retribution – talents as talent tree with the build marked, rotation, cooldowns, leveling path with your level highlighted, stat priority, buffs and pre-raid BiS with item icons, stats, sources and check marks. Command: /tankguide
+## Notes-deDE: Paladin-Guides im Spiel (WoW Forever): Schutz, Heilig, Schockadin und Vergelter – Talentbaum mit markierter Skillung, Rotation, Cooldowns, Levelpfad mit deiner Stufe, Werte-Prio, Buffs und Pre-Raid BiS mit Symbolen, Werten, Fundorten und Haken. Befehl: /tankguide
+## Author: Goromier
+## Version: 1.1.0
+## SavedVariablesPerCharacter: TankGuideDB
+
+GuideData.lua
+Specs.lua
+TalentData.lua
+Views.lua
+TankGuide.lua

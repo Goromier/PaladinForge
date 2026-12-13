@@ -1,0 +1,42 @@
+# Addon Schmiede: Paladin (Paladin Forge)
+
+## 0.5.0 (13.12.2026)
+- **Neu: Guides für Heilig, Schockadin und Vergelter.** Der Tank-Guide heißt jetzt **Paladin-Guide** (1.1.0) und hat oben vier Knöpfe: Schutz, Heilig, Schockadin, Vergelter.
+  - Je Guide: Talentbaum mit markierter Skillung, Rotation bzw. Heilen, Cooldowns, Levelpfad mit deiner Stufe, Werte-Prio, Buffs und Pre-Raid BiS mit Symbolen, Fundorten und Haken für getragene Teile.
+  - Skillungen: Heilig 31/7/13, Schockadin 23/0/28, Vergelter 12/8/31 (Entfesselter Zorn). Alle Builds und Levelreihenfolgen sind gegen die Baumregeln geprüft.
+  - Quellen: Wowhead, Method.gg, Timesaver.gg, Conquestcapped (Patch 1.60.1). Wo die Quellen nicht jeden Punkt nennen, steht es in der Talent-Notiz.
+- Der Guide ist jetzt für alle Rollen eingeschaltet und öffnet passend zur Rolle (Heilen → Heilig, Tank → Schutz, Vergelter → Vergelter).
+- Schnellmenü (Rechtsklick auf den Minimap-Knopf): ein Eintrag je Guide.
+- `/tankguide heilig | schock | vergelter | schutz` öffnet den jeweiligen Guide.
+ (13.12.2026)
+- **Neu: Variante „Alles in einem Ordner“** (`PaladinForgeAIO`): Kern und alle fünf Module stecken in einem einzigen AddOn-Ordner. Die Rolle entscheidet, welche Module beim Einloggen starten; ausgeschaltete Module bleiben ganz still (keine Ereignisse).
+  - Gleiche Einstellungen wie die Einzel-Addons und die Kern-Variante (Rolle, Positionen, Sprache bleiben erhalten).
+  - Eine gemeinsame Tastenbelegungs-Datei, eigene Namensräume je Modul, Bildpfade angepasst.
+- Beide Varianten warnen beim Einloggen, wenn gleichzeitig die andere Variante oder Einzel-Addons laufen (sonst wäre alles doppelt).
+ (13.12.2026)
+- **Eine Sprache für alle Module:** Der Knopf „Sprache“ im Menü stellt Heil-Helfer, Läutern-Helfer, Schutz-Helfer, Siegel-Helfer und Tank-Guide gemeinsam um (nach dem Neuladen). Stellst du die Sprache in einem Modul-Menü um, gilt sie ab dem nächsten Einloggen für alle.
+- **Gemeinsames Gedächtnis** (für alle Charaktere): wann ein Zauber gewirkt wurde, gelernte Abklingzeiten und die gelernte Siegeldauer.
+  - Der Schutz-Helfer nutzt die Siegeldauer, die der Siegel-Helfer gelernt hat (statt fest 30 Sek.).
+  - Siegel-Helfer und Schutz-Helfer teilen die gelernte Abklingzeit von Richturteil.
+- **Behoben (Siegel-Helfer 1.0.1):** Der Richturteil-Knopf leuchtete im Kampf manchmal grün, obwohl Richturteil noch abklang (Abklingzeit im Kampf nicht lesbar). Er zählt jetzt selbst ab dem Wirken – derselbe Fehler, der im Schutz-Helfer 0.1.1 behoben wurde.
+- Ohne Rolle zeigt `/paladin status` geladene Module jetzt als „aktiv“.
+- Enthaltene Module: Heil-Helfer 1.4.8, Läutern-Helfer 1.2.4, Schutz-Helfer 0.1.3, Siegel-Helfer 1.0.1, Paladin-Guide 1.1.0.
+
+## 0.2.0 (13.12.2026)
+- **Ein Minimap-Knopf für alles:** Der Tank-Guide hat keinen eigenen Knopf mehr, solange Addon Schmiede: Paladin läuft.
+- **Neu: Schnellmenü per Rechtsklick** auf den Minimap-Knopf. Es listet alle geladenen Module (auch den Tank-Guide) zum Öffnen, dazu „Menü / Rolle“.
+- **„Kein Siegel“ nur noch einmal:** Läuft der Siegel-Helfer mit eingeschalteter Warnung, warnt der Schutz-Helfer nicht mehr zusätzlich.
+- Gemeinsame Schnittstelle `PaladinForge` für die Module (Grundlage für weitere Zusammenlegungen).
+- Enthaltene Module: Heil-Helfer 1.4.8, Läutern-Helfer 1.2.4, Schutz-Helfer 0.1.2, Siegel-Helfer 1.0.0, Paladin-Guide 1.1.0.
+
+## 0.1.0 (13.12.2026)
+- Erste Version: ein Menü für alle Paladin-Addons der Addon-Schmiede.
+- Rolle wählen (Heilen / Tank / Vergelter): die passenden Module werden eingeschaltet.
+  - Heilen: Heil-Helfer (mit Läutern), Siegel-Helfer
+  - Tank: Schutz-Helfer, Tank-Guide, Läutern-Helfer, Siegel-Helfer
+  - Vergelter: Läutern-Helfer, Siegel-Helfer
+- Jedes Modul einzeln an/aus, Status (aktiv / an bzw. aus nach Neuladen / nicht installiert), Knopf „Öffnen“.
+- Minimap-Knopf (Linksklick Menü, Rechtsklick Hauptmodul der Rolle), Eintrag unter Optionen > AddOns.
+- Befehle: /paladin (auch /pala, /forge) – heilen | tank | vergelter | status | minimap | reset | hilfe
+- Enthaltene Module: Heil-Helfer 1.4.8, Läutern-Helfer 1.2.4, Schutz-Helfer 0.1.1, Siegel-Helfer 1.0.0, Tank-Guide 1.0.0.
+  Gleiche Ordner und Einstellungen wie die Einzel-Addons – vorhandene Einstellungen bleiben erhalten.

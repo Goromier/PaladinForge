@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="TANKGUIDE_TOGGLE" header="TANKGUIDE">
+    TankGuide_Toggle()
+  </Binding>
+</Bindings>
