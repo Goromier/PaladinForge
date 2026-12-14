@@ -212,7 +212,20 @@ local KNOWN_TYPE_FALLBACK = {
   ["blutblütengift"] = "Poison", ["bloodpetal poison"] = "Poison",
 }
 local KNOWN_TYPE_NAMES
+-- NEU 1.4.10: eigene Eintraege mit Art (/hh liste add Giftstachel gift)
+local function CustomTypes()
+  local db = HeilHelferDB
+  if type(db) ~= "table" then return nil end
+  if type(db.customType) ~= "table" then db.customType = {} end
+  return db.customType
+end
+
 local function KnownType(id, n)
+  local ct = CustomTypes()
+  if ct then
+    if id and ct[tostring(id)] then return ct[tostring(id)] end
+    if n and ct[n:lower()] then return ct[n:lower()] end
+  end
   if id and KNOWN_TYPE_IDS[id] then return KNOWN_TYPE_IDS[id] end
   if not n then return nil end
   if not KNOWN_TYPE_NAMES then
@@ -279,9 +292,22 @@ local function CustomLabel(n)
   return n
 end
 
+local TYPE_SHOW = { de = { Poison = "Gift", Disease = "Krankheit", Magic = "Magie" },
+  en = { Poison = "poison", Disease = "disease", Magic = "magic" } }
 local function CustomListText(list)
   local out = {}
-  for k, n in ipairs(list) do out[k] = CustomLabel(n) end
+  for k, n in ipairs(list or {}) do out[k] = CustomLabel(n) end
+  -- NEU 1.4.10: Eintraege mit Art (bannbar) dazu
+  local db = HeilHelferDB
+  if type(db) == "table" and type(db.customType) == "table" then
+    local names = {}
+    for key, t in pairs(db.customType) do
+      local label = (db.customTypeLabel and db.customTypeLabel[key]) or key
+      names[#names + 1] = CustomLabel(label) .. " [" .. ((IS_DE and TYPE_SHOW.de or TYPE_SHOW.en)[t] or t) .. "]"
+    end
+    table.sort(names)
+    for _, x in ipairs(names) do out[#out + 1] = x end
+  end
   return table.concat(out, ", ")
 end
 
@@ -898,9 +924,32 @@ local function IsBoss(d)
 end
 
 
+-- NEU 1.4.10: Art-Woerter am Ende eines Eintrags
+local TYPE_ARG = { gift = "Poison", poison = "Poison", krankheit = "Disease", disease = "Disease",
+  magie = "Magic", magic = "Magic" }
+
 local function AddCustom(name, quiet)
   name = (name or ""):gsub("^%s+", ""):gsub("%s+$", "")
   if name == "" then return end
+  -- "/hh liste add Giftstachel gift": bannbarer Debuff mit fester Art statt
+  -- Bewegungs-Debuff. Vorher landete jeder Eintrag nur in der Bewegungsliste
+  -- (Freiheit), deshalb wurde ein eingetragenes Gift nie als Gift erkannt.
+  local base, tw = name:match("^(.-)%s+(%S+)$")
+  local ty = tw and TYPE_ARG[tw:lower()]
+  if ty and base ~= "" then
+    local ct = CustomTypes()
+    local id = tonumber(base:match("^%s*(%d+)%s*$") or "")
+    local key = id and tostring(id) or base:lower()
+    ct[key] = ty
+    HeilHelferDB.customTypeLabel = HeilHelferDB.customTypeLabel or {}
+    HeilHelferDB.customTypeLabel[key] = base
+    classCache = {}
+    if ns.LH.onChange then ns.LH.onChange() end
+    if not quiet then
+      Print((IS_DE and "Hinzugefügt: %s als %s" or "Added: %s as %s"):format(CustomLabel(base), (IS_DE and TYPE_SHOW.de or TYPE_SHOW.en)[ty]))
+    end
+    return true
+  end
   local list = HeilHelferDB.custom
   for _, n in ipairs(list) do
     if n:lower() == name:lower() then return end
@@ -913,6 +962,12 @@ local function AddCustom(name, quiet)
 end
 
 local function RemoveCustom(name)
+  local ct = CustomTypes()
+  if ct then
+    local key = (name or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower()
+    ct[key] = nil
+    if HeilHelferDB.customTypeLabel then HeilHelferDB.customTypeLabel[key] = nil end
+  end
   local list = HeilHelferDB.custom
   for k = #list, 1, -1 do
     if list[k]:lower() == (name or ""):lower() then table.remove(list, k) end

@@ -1,5 +1,9 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.5.2 (14.12.2026)
+- **Behoben: Eigene Gifte, Krankheiten und Magie aus der Liste wurden nicht als bannbar erkannt** (Heil-Helfer). `/hh liste add` war bisher nur für Bewegungs-Debuffs (Segen der Freiheit) gedacht, ein Gift wie Giftstachel wurde dort nie als Gift angezeigt. Jetzt kann man die Art dazuschreiben: `/hh liste add Giftstachel gift` (auch `krankheit` oder `magie`, Name oder Zauber-ID). Ohne Art bleibt es ein Bewegungs-Eintrag. Die Liste zeigt solche Einträge als „Name [Gift]“. Derselbe Fix steckt in Paladin Healer 1.4.10.
+- Hinweis: Im Kampf hält WoW Forever Namen geheim. Ein Eintrag über den Namen greift sicher, wenn das Addon den Debuff einmal lesbar gesehen hat (z. B. außerhalb des Kampfes); mit der Zauber-ID greift er immer, sobald die ID lesbar ist.
+
 ## 0.5.1 (14.12.2026)
 - **Behoben: Krankheiten (und andere bannbare Debuffs) bei Gruppenmitgliedern im Kampf wurden nicht angezeigt.** Liefert das Spiel im Kampf über die normale Abfrage nichts, fragt das Addon jetzt zusätzlich die Liste der bannbaren Debuffs über ihre Kennnummern ab. Diese Liste hält WoW Forever nicht geheim. Gilt für Heil-Helfer und Läutern-Helfer. Derselbe Fix steckt in den Einzel-Addons Paladin Healer 1.4.9 und Paladin Debuffer 1.2.5.
 - Neu: `/hh debuffs party1` (bis `party4`) prüft ein Gruppenmitglied statt dich selbst.
