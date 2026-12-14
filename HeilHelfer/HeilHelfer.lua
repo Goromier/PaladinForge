@@ -2925,6 +2925,12 @@ SlashCmdList.HEILHELFER = function(msg)
     if not any then Print(IS_DE and "Keine Debuffs auf dir." or "No debuffs on you.") end
     Print("Im Kampf: " .. tostring(InCombatLockdown() and true or false))
     Print("Bannzauber: " .. tostring(LH.cache.disp) .. " | Segen der Freiheit gelernt: " .. tostring(LH.cache.freedom))
+    do
+      local sd, names = HeilHelferDB.seenDisp, {}
+      if type(sd) == "table" then for n, t in pairs(sd) do names[#names + 1] = n .. " (" .. t .. ")" end end
+      table.sort(names)
+      Print(("Gemerkte bannbare Debuffs (für den Kampf): %d%s"):format(#names, #names > 0 and (" – " .. table.concat(names, ", ", 1, math.min(#names, 12))) or ""))
+    end
     if lhErr then Print("|cffff5555Letzter Lesefehler: " .. lhErr .. "|r") end
     Print("Version " .. VERSION)
   elseif cmd == "container" then
@@ -2962,7 +2968,7 @@ SlashCmdList.HEILHELFER = function(msg)
       Print("Lass dir einen bannbaren Debuff geben (auch im Kampf): Erscheint ein Symbol über der Bildschirmmitte, funktioniert der neue Weg. Ziel wechseln und /hh container erneut prüft das Ziel.")
     end
     -- Testbau 2: Stand der Container an den Gruppen-Zeilen
-    Print("Testbau: Container 2")
+    Print("Testbau: 3 (Abfrage nach Namen im Kampf)")
     for i, r in ipairs(rows) do
       local d = r.disp
       if d then
