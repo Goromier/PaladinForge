@@ -2728,6 +2728,7 @@ local function Help()
   Print("/hh groesse 1.2  – alles größer oder kleiner (0.5 bis 2)")
   Print("/hh check  – prüft, ob das Spiel die Lebenspunkte lesen lässt")
   Print("/hh debuffs  – zeigt, welche Debuffs auf dir erkannt werden")
+  Print("/hh container  – Test: kann das Spiel bannbare Debuffs selbst anzeigen (Aura-Container)?")
   Print("/hh liste add Name  /  /hh liste weg Name  – eigene Bewegungs-Debuffs (Name oder Zauber-ID)")
   Print("/hh liste add Name gift  /  krankheit  /  magie  – eigener bannbarer Debuff mit Art, z. B. /hh liste add Giftstachel gift")
   Print("/hh liste export  /  /hh liste import  – Liste teilen (eine Zeile zum Kopieren)")
@@ -2923,6 +2924,39 @@ SlashCmdList.HEILHELFER = function(msg)
     Print("Im Kampf: " .. tostring(InCombatLockdown() and true or false))
     Print("Bannzauber: " .. tostring(LH.cache.disp) .. " | Segen der Freiheit gelernt: " .. tostring(LH.cache.freedom))
     if lhErr then Print("|cffff5555Letzter Lesefehler: " .. lhErr .. "|r") end
+    Print("Version " .. VERSION)
+  elseif cmd == "container" then
+    -- TEST 0.5.2: Hat WoW Forever die Aura-Container (Patch-12.1-Weg fuer
+    -- geheime Debuffs)? Zeigt bei Erfolg die bannbaren Debuffs des Ziels
+    -- (oder von dir) in der Bildschirmmitte, vom Spiel selbst gezeichnet.
+    local unit = plain(UnitExists("target")) and "target" or "player"
+    local function P(k, ok, v) Print(("%s: %s"):format(k, ok and ("|cff33ff33ja|r " .. tostring(v or "")) or ("|cffff5555nein|r " .. tostring(v or "")))) end
+    for _, ft in ipairs({ "AuraContainer", "ManagedAuraContainer" }) do
+      local ok, f = pcall(CreateFrame, ft, nil, UIParent)
+      P("Rahmentyp " .. ft, ok, ok and "" or f)
+      if ok and f then f:Hide() end
+    end
+    local c = HH.testContainer
+    if not c then
+      local ok, f = pcall(CreateFrame, "AuraContainer", nil, UIParent, "CustomAuraContainerTemplate")
+      P("Vorlage CustomAuraContainerTemplate", ok, ok and "" or f)
+      if ok then c = f; HH.testContainer = f end
+    end
+    if c then
+      P("Methode AddAuraGroup", type(c.AddAuraGroup) == "function")
+      P("Methode SetUnit", type(c.SetUnit) == "function")
+      pcall(function()
+        c:ClearAllPoints(); c:SetPoint("CENTER", UIParent, "CENTER", 0, 120); c:SetSize(200, 40); c:Show()
+      end)
+      local okU, eU = pcall(c.SetUnit, c, unit)
+      P("SetUnit(" .. unit .. ")", okU, okU and "" or eU)
+      if not HH.testGroup then
+        local okG, eG = pcall(c.AddAuraGroup, c, "hhtest", "HARMFUL|RAID_PLAYER_DISPELLABLE", { maxFrameCount = 6 })
+        P("AddAuraGroup(bannbare Debuffs)", okG, okG and "" or eG)
+        HH.testGroup = okG
+      end
+      Print("Lass dir einen bannbaren Debuff geben (auch im Kampf): Erscheint ein Symbol über der Bildschirmmitte, funktioniert der neue Weg. Ziel wechseln und /hh container erneut prüft das Ziel.")
+    end
     Print("Version " .. VERSION)
   elseif cmd == "check" then
     -- Zeigt, ob Forever die Lebenspunkte verraet
