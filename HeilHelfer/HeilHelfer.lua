@@ -2968,7 +2968,7 @@ SlashCmdList.HEILHELFER = function(msg)
       Print("Lass dir einen bannbaren Debuff geben (auch im Kampf): Erscheint ein Symbol über der Bildschirmmitte, funktioniert der neue Weg. Ziel wechseln und /hh container erneut prüft das Ziel.")
     end
     -- Testbau 2: Stand der Container an den Gruppen-Zeilen
-    Print("Testbau: 3 (Abfrage nach Namen im Kampf)")
+    Print("Testbau: 4 (Abfrage nach Namen im Kampf)")
     for i, r in ipairs(rows) do
       local d = r.disp
       if d then

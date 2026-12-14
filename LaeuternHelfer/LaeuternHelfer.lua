@@ -755,6 +755,95 @@ local function IconMem()
   return db.iconMem
 end
 
+------------------------------------------------------------
+-- NEU 0.5.2: Im Kampf sperrt WoW Forever Debuff-Abfragen ueber Index und
+-- Kennnummer. Erlaubt bleibt die Frage nach einem bestimmten Zauber (Name
+-- oder Zauber-ID). Darum merkt sich das Addon jeden bannbaren Debuff, den es
+-- ausserhalb des Kampfes lesbar gesehen hat (Name, ID, Art), und fragt im
+-- Kampf gezielt danach – dazu fest eingebaute und eigene Eintraege.
+------------------------------------------------------------
+local SEEN_MAX = 200
+local DISP_TYPES = { Poison = true, Disease = true, Magic = true }
+local function NoteSeenDisp(n, id, t)
+  if not DISP_TYPES[t] then return end
+  local db = LaeuternHelferDB
+  if type(db) ~= "table" then return end
+  db.seenDisp = db.seenDisp or {}
+  db.seenDispId = db.seenDispId or {}
+  db.seenDispN = db.seenDispN or 0
+  if type(n) == "string" and n ~= "" and db.seenDisp[n] ~= t and db.seenDispN < SEEN_MAX then
+    if not db.seenDisp[n] then db.seenDispN = db.seenDispN + 1 end
+    db.seenDisp[n] = t
+  end
+  if type(id) == "number" and id > 0 and db.seenDispId[id] ~= t then db.seenDispId[id] = t end
+end
+
+local function UpFirst(s)
+  return (s:gsub("^%l", string.upper))
+end
+
+-- Liste der Debuffs, nach denen im Kampf gezielt gefragt wird
+local function DispCandidates()
+  local names, ids = {}, {}
+  for kid, t in pairs(KNOWN_TYPE_IDS) do
+    ids[kid] = t
+    local nm = SpellNameByID(kid)
+    if nm then names[nm] = t end
+  end
+  for k, t in pairs(KNOWN_TYPE_FALLBACK) do names[UpFirst(k)] = t end
+  local db = LaeuternHelferDB
+  if type(db) == "table" then
+    if type(db.customType) == "table" then
+      for key, t in pairs(db.customType) do
+        local id = tonumber(key)
+        if id then
+          ids[id] = t
+          local nm = SpellNameByID(id)
+          if nm then names[nm] = t end
+        else
+          local label = db.customTypeLabel and db.customTypeLabel[key]
+          names[label or UpFirst(key)] = t
+          if label and label ~= key then names[key] = t end
+        end
+      end
+    end
+    if type(db.seenDisp) == "table" then for n, t in pairs(db.seenDisp) do names[n] = t end end
+    if type(db.seenDispId) == "table" then for id, t in pairs(db.seenDispId) do ids[id] = t end end
+  end
+  return names, ids
+end
+
+local function FindDispByName(unit, allowed)
+  if not CUA then return nil end
+  local names, ids = DispCandidates()
+  local found, count = nil, 0
+  local seen = {}
+  if CUA.GetUnitAuraBySpellID then
+    for id, t in pairs(ids) do
+      if allowed(t) then
+        local ok, a = pcall(CUA.GetUnitAuraBySpellID, unit, id)
+        if ok and type(a) == "table" and plain(a.isHarmful) ~= false then
+          count = count + 1
+          seen[SpellNameByID(id) or id] = true
+          if not found then found = { aura = a, kind = t, name = SpellNameByID(id), filter = "HARMFUL" } end
+        end
+      end
+    end
+  end
+  if CUA.GetAuraDataBySpellName then
+    for n, t in pairs(names) do
+      if not seen[n] and allowed(t) then
+        local ok, a = pcall(CUA.GetAuraDataBySpellName, unit, n, "HARMFUL")
+        if ok and type(a) == "table" then
+          count = count + 1
+          if not found then found = { aura = a, kind = t, name = n, filter = "HARMFUL" } end
+        end
+      end
+    end
+  end
+  return found, count
+end
+
 local function ClassifyRawInner(unit, i, a, filter)
   local t = NormType(plain(a.dispelName))
   local n = plain(a.name)
@@ -783,6 +872,7 @@ local function ClassifyRawInner(unit, i, a, filter)
       classCache[key] = c
     end
   end
+  NoteSeenDisp(n, id, t or c.t)
   return t or c.t, move or c.move, n
 end
 
@@ -879,95 +969,6 @@ end
 
 -- Ergebnis: { disp = {...}, dispCount = n, move = {...} }
 
-------------------------------------------------------------
--- NEU 0.5.2: Im Kampf sperrt WoW Forever Debuff-Abfragen ueber Index und
--- Kennnummer. Erlaubt bleibt die Frage nach einem bestimmten Zauber (Name
--- oder Zauber-ID). Darum merkt sich das Addon jeden bannbaren Debuff, den es
--- ausserhalb des Kampfes lesbar gesehen hat (Name, ID, Art), und fragt im
--- Kampf gezielt danach – dazu fest eingebaute und eigene Eintraege.
-------------------------------------------------------------
-local SEEN_MAX = 200
-local DISP_TYPES = { Poison = true, Disease = true, Magic = true }
-local function NoteSeenDisp(n, id, t)
-  if not DISP_TYPES[t] then return end
-  local db = LaeuternHelferDB
-  if type(db) ~= "table" then return end
-  db.seenDisp = db.seenDisp or {}
-  db.seenDispId = db.seenDispId or {}
-  db.seenDispN = db.seenDispN or 0
-  if type(n) == "string" and n ~= "" and db.seenDisp[n] ~= t and db.seenDispN < SEEN_MAX then
-    if not db.seenDisp[n] then db.seenDispN = db.seenDispN + 1 end
-    db.seenDisp[n] = t
-  end
-  if type(id) == "number" and id > 0 and db.seenDispId[id] ~= t then db.seenDispId[id] = t end
-end
-
-local function UpFirst(s)
-  return (s:gsub("^%l", string.upper))
-end
-
--- Liste der Debuffs, nach denen im Kampf gezielt gefragt wird
-local function DispCandidates()
-  local names, ids = {}, {}
-  for kid, t in pairs(KNOWN_TYPE_IDS) do
-    ids[kid] = t
-    local nm = SpellNameByID(kid)
-    if nm then names[nm] = t end
-  end
-  for k, t in pairs(KNOWN_TYPE_FALLBACK) do names[UpFirst(k)] = t end
-  local db = LaeuternHelferDB
-  if type(db) == "table" then
-    if type(db.customType) == "table" then
-      for key, t in pairs(db.customType) do
-        local id = tonumber(key)
-        if id then
-          ids[id] = t
-          local nm = SpellNameByID(id)
-          if nm then names[nm] = t end
-        else
-          local label = db.customTypeLabel and db.customTypeLabel[key]
-          names[label or UpFirst(key)] = t
-          if label and label ~= key then names[key] = t end
-        end
-      end
-    end
-    if type(db.seenDisp) == "table" then for n, t in pairs(db.seenDisp) do names[n] = t end end
-    if type(db.seenDispId) == "table" then for id, t in pairs(db.seenDispId) do ids[id] = t end end
-  end
-  return names, ids
-end
-
-local function FindDispByName(unit, allowed)
-  if not CUA then return nil end
-  local names, ids = DispCandidates()
-  local found, count = nil, 0
-  local seen = {}
-  if CUA.GetUnitAuraBySpellID then
-    for id, t in pairs(ids) do
-      if allowed(t) then
-        local ok, a = pcall(CUA.GetUnitAuraBySpellID, unit, id)
-        if ok and type(a) == "table" and plain(a.isHarmful) ~= false then
-          count = count + 1
-          seen[SpellNameByID(id) or id] = true
-          if not found then found = { aura = a, kind = t, name = SpellNameByID(id), filter = "HARMFUL" } end
-        end
-      end
-    end
-  end
-  if CUA.GetAuraDataBySpellName then
-    for n, t in pairs(names) do
-      if not seen[n] and allowed(t) then
-        local ok, a = pcall(CUA.GetAuraDataBySpellName, unit, n, "HARMFUL")
-        if ok and type(a) == "table" then
-          count = count + 1
-          if not found then found = { aura = a, kind = t, name = n, filter = "HARMFUL" } end
-        end
-      end
-    end
-  end
-  return found, count
-end
-
 local function ScanUnit(unit)
   local st = {}
   if not plain(UnitExists(unit)) then return st end
@@ -1013,6 +1014,7 @@ local function ScanUnit(unit)
       if not a then break end
       local t = NormType(plain(a.dispelName))
       if not t then t = Classify(unit, i, a, "HARMFUL|RAID") end
+      if t then NoteSeenDisp(plain(a.name), plain(a.spellId), t) end
       if not t or DispAllowed(t) then
         st.dispCount = (st.dispCount or 0) + 1
         if not st.disp then
