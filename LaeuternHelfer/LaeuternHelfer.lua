@@ -931,6 +931,34 @@ local function ScanUnit(unit)
     end
   end
 
+  -- FIX (Paladin Forge 0.5.1): Gruppe im Kampf. Liefert die Index-Abfrage
+  -- nichts, das Spiel nach den Kennnummern bannbarer Debuffs fragen (diese
+  -- Liste ist nicht geheim). RAID = was DU bannen kannst;
+  -- RAID_PLAYER_DISPELLABLE als Ersatz, dann aber ohne Fluch.
+  if wantDisp and not st.disp and CUA and CUA.GetUnitAuraInstanceIDs then
+    for _, f in ipairs({ "HARMFUL|RAID", "HARMFUL|RAID_PLAYER_DISPELLABLE" }) do
+      local ok, ids = pcall(CUA.GetUnitAuraInstanceIDs, unit, f)
+      if ok and type(ids) == "table" then
+        for _, iid in ipairs(ids) do
+          local pid = plain(iid)
+          local a
+          if pid and CUA.GetAuraDataByAuraInstanceID then
+            local okA, ad = pcall(CUA.GetAuraDataByAuraInstanceID, unit, pid)
+            if okA and type(ad) == "table" then a = ad end
+          end
+          a = a or { auraInstanceID = pid }
+          local t = NormType(plain(a.dispelName))
+          if not t then t = (Classify(unit, 0, a, f)) end
+          if t ~= "Curse" and (not t or DispAllowed(t)) then
+            st.dispCount = (st.dispCount or 0) + 1
+            if not st.disp then st.disp = { aura = a, kind = t or "?", filter = f } end
+          end
+        end
+        if st.disp then break end
+      end
+    end
+  end
+
   -- Namen geheim: direkt nach jedem bekannten Bewegungs-Debuff fragen
   if wantMove and not st.move and anyAura and not readableName and CUA and CUA.GetAuraDataBySpellName then
     for _, n in ipairs(MOVE_LIST) do

@@ -2876,12 +2876,34 @@ SlashCmdList.HEILHELFER = function(msg)
   elseif cmd == "debuffs" then
     local LH = ns.LH
     LH.RefreshCache()
+    -- NEU: /hh debuffs party1 (oder 2, 3, 4) prueft ein Gruppenmitglied
+    local du = "player"
+    local an = (arg or ""):lower():match("^%s*(%S*)")
+    if an and an:match("^%d$") then an = "party" .. an end
+    if an and an ~= "" and plain(UnitExists(an)) then du = an end
+    Print("Einheit: " .. du .. " (" .. tostring(plain(try(UnitName, du)) or "?") .. ")")
+    local CUAx = C_UnitAuras
+    if CUAx and CUAx.GetUnitAuraInstanceIDs then
+      for _, f in ipairs({ "HARMFUL", "HARMFUL|RAID", "HARMFUL|RAID_PLAYER_DISPELLABLE" }) do
+        local ok, ids = pcall(CUAx.GetUnitAuraInstanceIDs, du, f)
+        Print(("Kennnummern %s: %s"):format(f, ok and type(ids) == "table" and tostring(#ids) or ("Fehler: " .. tostring(ids))))
+      end
+    end
+    local st = lhState[du]
+    if du ~= "player" or st then
+      local okS, st2 = pcall(LH.ScanUnit, du)
+      if okS then
+        Print(("Erkannt: Bannen=%s (Anzahl %s) | Bewegung=%s"):format(st2.disp and tostring(st2.disp.kind) or "-", tostring(st2.dispCount or 0), st2.move and "ja" or "-"))
+      else
+        Print("|cffff5555Lesefehler: " .. tostring(st2) .. "|r")
+      end
+    end
     local any = false
     for k = 1, 40 do
-      local a = LH.GetAura("player", k, "HARMFUL")
+      local a = LH.GetAura(du, k, "HARMFUL")
       if not a then break end
       any = true
-      local t, mv, n = LH.Classify("player", k, a, "HARMFUL")
+      local t, mv, n = LH.Classify(du, k, a, "HARMFUL")
       local ic = plain(a.icon)
       Print(("%d: %s | Art=%s | ID=%s | Symbol=%s | Bewegung=%s"):format(k, tostring(n or "geheim"), tostring(t or "-"),
         tostring(plain(a.spellId) or "geheim"), tostring(ic or "geheim"), tostring(mv and true or false)))

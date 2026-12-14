@@ -102,6 +102,7 @@ toc = """## Interface: {iface}
 ## Notes-deDE: Alle Paladin-Addons der Addon-Schmiede in EINEM Ordner: Heil-Helfer, Läutern-Helfer, Schutz-Helfer, Siegel-Helfer und Tank-Guide. Rolle wählen, die passenden Module starten. Nicht zusammen mit den Einzel-Addons nutzen. Befehl: /paladin
 ## Author: Goromier
 ## Version: {ver}
+## X-Curse-Project-ID: 1873330
 ## SavedVariables: PaladinForgeMem
 ## SavedVariablesPerCharacter: PaladinForgeDB, {svars}
 

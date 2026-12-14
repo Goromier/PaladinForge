@@ -1,5 +1,10 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.5.1 (14.12.2026)
+- **Behoben: Krankheiten (und andere bannbare Debuffs) bei Gruppenmitgliedern im Kampf wurden nicht angezeigt.** Liefert das Spiel im Kampf über die normale Abfrage nichts, fragt das Addon jetzt zusätzlich die Liste der bannbaren Debuffs über ihre Kennnummern ab. Diese Liste hält WoW Forever nicht geheim. Gilt für Heil-Helfer und Läutern-Helfer.
+- Neu: `/hh debuffs party1` (bis `party4`) prüft ein Gruppenmitglied statt dich selbst.
+- CurseForge-Projekt-ID in der toc, damit die CurseForge-App Updates erkennt.
+
 ## 0.5.0 (13.12.2026)
 - **Neu: Guides für Heilig, Schockadin und Vergelter.** Der Tank-Guide heißt jetzt **Paladin-Guide** (1.1.0) und hat oben vier Knöpfe: Schutz, Heilig, Schockadin, Vergelter.
   - Je Guide: Talentbaum mit markierter Skillung, Rotation bzw. Heilen, Cooldowns, Levelpfad mit deiner Stufe, Werte-Prio, Buffs und Pre-Raid BiS mit Symbolen, Fundorten und Haken für getragene Teile.
