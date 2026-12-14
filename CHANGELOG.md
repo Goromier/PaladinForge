@@ -1,6 +1,9 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
 ## 0.5.2 (14.12.2026)
+- **Behoben: Bannbare Debuffs im Kampf** (Heil-Helfer und Läutern-Helfer, Gruppe und Raid). WoW Forever sperrt seit den neuen Regeln im Kampf jede Debuff-Abfrage für Addons („Auras cannot be accessed when secret“). Darum zeigt jetzt das Spiel selbst die bannbaren Debuffs an: Unter jedem Läutern-Symbol liegt ein Aura-Container des Spiels. Im Kampf wird das Symbol durchsichtig, der Debuff darunter ist sichtbar, und ein Klick bannt wie gewohnt. Außerhalb des Kampfes bleibt alles wie bisher.
+- Grenze im Kampf: Warnung in der Bildschirmmitte, Warnton und Anzahl kann das Addon dort nicht mehr auslösen, weil es den Debuff nicht lesen darf.
+- Neu: `/hh container` prüft, ob das Spiel die Aura-Container anbietet.
 - **Behoben: Eigene Gifte, Krankheiten und Magie aus der Liste wurden nicht als bannbar erkannt** (Heil-Helfer). `/hh liste add` war bisher nur für Bewegungs-Debuffs (Segen der Freiheit) gedacht, ein Gift wie Giftstachel wurde dort nie als Gift angezeigt. Jetzt kann man die Art dazuschreiben: `/hh liste add Giftstachel gift` (auch `krankheit` oder `magie`, Name oder Zauber-ID). Ohne Art bleibt es ein Bewegungs-Eintrag. Die Liste zeigt solche Einträge als „Name [Gift]“. Derselbe Fix steckt in Paladin Healer 1.4.10.
 - Hinweis: Im Kampf hält WoW Forever Namen geheim. Ein Eintrag über den Namen greift sicher, wenn das Addon den Debuff einmal lesbar gesehen hat (z. B. außerhalb des Kampfes); mit der Zauber-ID greift er immer, sobald die ID lesbar ist.
 

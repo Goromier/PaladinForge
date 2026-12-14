@@ -1025,6 +1025,57 @@ end
 
 local ShowTip -- weiter unten
 
+------------------------------------------------------------
+-- NEU 0.5.2 / 1.2.6: Aura-Container des Spiels.
+-- Seit den 12.1-Regeln sperrt WoW Forever im Kampf jede Debuff-Abfrage fuer
+-- Addons ("Auras cannot be accessed when secret while tainted"). Erlaubt ist
+-- nur noch, dem Spiel zu sagen, WAS es zeigen soll: Ein Aura-Container liegt
+-- unter dem Laeutern-Symbol und zeigt die bannbaren Debuffs der Einheit, vom
+-- Spiel selbst gezeichnet. Das Symbol darueber bleibt klickbar (Bannen per
+-- Klick), wird im Kampf ohne lesbaren Debuff aber durchsichtig.
+------------------------------------------------------------
+local AURA_FILTER = "HARMFUL|RAID_PLAYER_DISPELLABLE"
+local function AttachAuraBox(b, unit)
+  if b.auraBox ~= nil then return b.auraBox end
+  b.auraBox = false
+  local parent = b:GetParent()
+  local ok, c = pcall(CreateFrame, "AuraContainer", nil, parent, "CustomAuraContainerTemplate")
+  if not ok or not c or type(c.AddAuraGroup) ~= "function" then return false end
+  pcall(function()
+    c:SetAllPoints(b)
+    c:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
+    if c.EnableMouse then c:EnableMouse(false) end
+  end)
+  local okG = pcall(c.AddAuraGroup, c, "lhdisp", AURA_FILTER, {
+    maxFrameCount = 1,
+    initializeFrame = function(f)
+      -- Knopf fuellt den Container (passt sich so an jede Symbolgroesse an)
+      pcall(function()
+        f:ClearAllPoints()
+        f:SetAllPoints(c)
+      end)
+      if f.SetMouseMotionEnabled then pcall(f.SetMouseMotionEnabled, f, false) end
+      if f.EnableMouse then pcall(f.EnableMouse, f, false) end
+    end,
+  })
+  if not okG then pcall(c.Hide, c) return false end
+  b.auraBox = c
+  b.auraBoxUnit = nil
+  if unit then pcall(c.SetUnit, c, unit); b.auraBoxUnit = unit end
+  return c
+end
+
+local function SetAuraBoxUnit(b, unit)
+  local c = b.auraBox
+  if not c or not unit or b.auraBoxUnit == unit then return end
+  if pcall(c.SetUnit, c, unit) then b.auraBoxUnit = unit end
+end
+
+local function SetAuraBoxShown(b, on)
+  local c = b.auraBox
+  if c then pcall(c.SetShown, c, on and true or false) end
+end
+
 local function MakeIcon(parent, name, fallbackTex)
   local b = CreateFrame("Button", name, parent, "SecureActionButtonTemplate")
   b:SetSize(ICON, ICON)
@@ -1612,6 +1663,7 @@ local function Build()
     r.disp = MakeIcon(r, "LaeuternHelferRow" .. i .. "Disp", TEX.purify)
     r.disp:SetPoint("LEFT", r, "LEFT", PAD + NAME_W + PAD, 0)
     r.disp.unit, r.disp.kind = unit, "disp"
+    AttachAuraBox(r.disp, unit)  -- NEU: zeigt bannbare Debuffs auch im Kampf
 
     r.move = MakeIcon(r, "LaeuternHelferRow" .. i .. "Move", TEX.freedom)
     r.move:SetPoint("LEFT", r.disp, "RIGHT", PAD, 0)
@@ -1949,6 +2001,13 @@ end
 local function DrawIconRaw(b, d, spell, known, enabled, unit, count)
   b.data = d
   local db = LaeuternHelferDB
+  if b.auraBox then
+    SetAuraBoxUnit(b, unit)
+    if b.auraBoxOn ~= (enabled and true or false) then
+      b.auraBoxOn = enabled and true or false
+      SetAuraBoxShown(b, b.auraBoxOn)
+    end
+  end
 
   if not enabled then
     b.icon:SetTexture(b.fallback)
@@ -1974,7 +2033,13 @@ local function DrawIconRaw(b, d, spell, known, enabled, unit, count)
     b.border:SetColorTexture(0, 0, 0, 0.6)
     b.count:SetText("")
     if onCD and pcall(b.cd.SetCooldown, b.cd, cs, cdur) then b.cdOn = true else ClearCD(b) end
-    SetVis(b, db.hideEmpty and 0 or 0.35)
+    -- NEU: Im Kampf kann das Addon Debuffs nicht mehr lesen. Dann zeigt der
+    -- Aura-Container darunter sie an – das Symbol wird dafuer durchsichtig.
+    if b.auraBox and InCombatLockdown() then
+      SetVis(b, 0)
+    else
+      SetVis(b, db.hideEmpty and 0 or 0.35)
+    end
     return nil
   end
 
@@ -2061,7 +2126,7 @@ local function IsBoss(d)
 end
 
 -- Schnittstelle fuer das Schlachtzugs-Modul
-ns.LH = { MakeIcon = MakeIcon, DrawIcon = DrawIcon, ScanUnit = ScanUnit, cache = cache, SPELL = SPELL, TEX = TEX,
+ns.LH = { MakeIcon = MakeIcon, DrawIcon = DrawIcon, AttachAuraBox = AttachAuraBox, ScanUnit = ScanUnit, cache = cache, SPELL = SPELL, TEX = TEX,
   IsBoss = IsBoss, ProcGlow = ProcGlow, NoteAuraUpdate = NoteAuraUpdate }
 
 local function Suffix(k)
@@ -2892,7 +2957,7 @@ LH:SetScript("OnEvent", function(self, event, ...)
       IS_DE = function() return IS_DE end, Forced = function() return FORCED end,
       TipName = function() return (LaeuternHelferDB.autoRes and cache.res) and T.TIP_NAME_RES or T.TIP_NAME end,
       NameClick = function(u) return NameClick(u) end, Suffix = Suffix,
-      MakeIcon = MakeIcon, DrawIcon = DrawIcon, ScanUnit = ScanUnit, cache = cache, SPELL = SPELL, TEX = TEX,
+      MakeIcon = MakeIcon, DrawIcon = DrawIcon, AttachAuraBox = AttachAuraBox, ScanUnit = ScanUnit, cache = cache, SPELL = SPELL, TEX = TEX,
       SetPending = function() LH.pending = true end,
     })
     if not okR then ShowError("Schlachtzug", errR) end

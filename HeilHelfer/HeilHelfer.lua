@@ -1596,6 +1596,8 @@ local function BuildRow(i, unit)
     b.glow:SetPoint("BOTTOMRIGHT", 2, -2)
   end
   r.move:SetPoint("LEFT", r.disp, "RIGHT", 5, 0)
+  -- NEU: Aura-Container unter dem Laeutern-Symbol (zeigt Debuffs auch im Kampf)
+  LH.AttachAuraBox(r.disp, unit)
 
   -- NEU 1.4.6: Segen-Symbol
   r.bless = MakeBlessIcon(r, "HeilHelferRow" .. i .. "Bless")
