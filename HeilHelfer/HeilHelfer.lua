@@ -2955,9 +2955,23 @@ SlashCmdList.HEILHELFER = function(msg)
       if not HH.testGroup then
         local okG, eG = pcall(c.AddAuraGroup, c, "hhtest", "HARMFUL|RAID_PLAYER_DISPELLABLE", { maxFrameCount = 6 })
         P("AddAuraGroup(bannbare Debuffs)", okG, okG and "" or eG)
+        if c.SetEnabled then P("SetEnabled", pcall(c.SetEnabled, c, true)) end
+        if c.SetAuraGroupEnabled then P("SetAuraGroupEnabled", pcall(c.SetAuraGroupEnabled, c, "hhtest", true)) end
         HH.testGroup = okG
       end
       Print("Lass dir einen bannbaren Debuff geben (auch im Kampf): Erscheint ein Symbol über der Bildschirmmitte, funktioniert der neue Weg. Ziel wechseln und /hh container erneut prüft das Ziel.")
+    end
+    -- Testbau 2: Stand der Container an den Gruppen-Zeilen
+    Print("Testbau: Container 2")
+    for i, r in ipairs(rows) do
+      local d = r.disp
+      if d then
+        local c = d.auraBox
+        local st = c and ("|cff33ff33da|r, Einheit " .. tostring(d.auraBoxUnit) .. ", sichtbar " .. tostring(c.IsVisible and c:IsVisible())
+          .. ", Größe " .. tostring(math.floor((c:GetWidth() or 0) + 0.5)))
+          or ("|cffff5555fehlt|r " .. tostring(d.auraBoxErr or (c == nil and "nie angelegt" or "")))
+        Print(("Zeile %d (%s): Container %s"):format(i, tostring(d.unit), st))
+      end
     end
     Print("Version " .. VERSION)
   elseif cmd == "check" then

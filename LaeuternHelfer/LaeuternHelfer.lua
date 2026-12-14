@@ -1059,6 +1059,9 @@ local function AttachAuraBox(b, unit)
     end,
   })
   if not okG then pcall(c.Hide, c) return false end
+  -- sicherheitshalber einschalten (Standard ist nicht dokumentiert)
+  if c.SetEnabled then pcall(c.SetEnabled, c, true) end
+  if c.SetAuraGroupEnabled then pcall(c.SetAuraGroupEnabled, c, "lhdisp", true) end
   b.auraBox = c
   b.auraBoxUnit = nil
   if unit then pcall(c.SetUnit, c, unit); b.auraBoxUnit = unit end

@@ -769,13 +769,13 @@ local function AttachAuraBox(b, unit)
   b.auraBox = false
   local parent = b:GetParent()
   local ok, c = pcall(CreateFrame, "AuraContainer", nil, parent, "CustomAuraContainerTemplate")
-  if not ok or not c or type(c.AddAuraGroup) ~= "function" then return false end
+  if not ok or not c or type(c.AddAuraGroup) ~= "function" then b.auraBoxErr = "CreateFrame: " .. tostring(c) return false end
   pcall(function()
     c:SetAllPoints(b)
     c:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
     if c.EnableMouse then c:EnableMouse(false) end
   end)
-  local okG = pcall(c.AddAuraGroup, c, "hhdisp", AURA_FILTER, {
+  local okG, eG = pcall(c.AddAuraGroup, c, "hhdisp", AURA_FILTER, {
     maxFrameCount = 1,
     initializeFrame = function(f)
       -- Knopf fuellt den Container (passt sich so an jede Symbolgroesse an)
@@ -787,10 +787,16 @@ local function AttachAuraBox(b, unit)
       if f.EnableMouse then pcall(f.EnableMouse, f, false) end
     end,
   })
-  if not okG then pcall(c.Hide, c) return false end
+  if not okG then b.auraBoxErr = "AddAuraGroup: " .. tostring(eG) pcall(c.Hide, c) return false end
+  -- sicherheitshalber einschalten (Standard ist nicht dokumentiert)
+  if c.SetEnabled then pcall(c.SetEnabled, c, true) end
+  if c.SetAuraGroupEnabled then pcall(c.SetAuraGroupEnabled, c, "hhdisp", true) end
   b.auraBox = c
   b.auraBoxUnit = nil
-  if unit then pcall(c.SetUnit, c, unit); b.auraBoxUnit = unit end
+  if unit then
+    local okU, eU = pcall(c.SetUnit, c, unit)
+    if okU then b.auraBoxUnit = unit else b.auraBoxErr = "SetUnit: " .. tostring(eU) end
+  end
   return c
 end
 
