@@ -8,7 +8,7 @@
 local ADDON, ns = ...
 local LH = CreateFrame("Frame", "LaeuternHelferCore")
 
-local VERSION = "1.2.5"
+local VERSION = "1.2.6"
 local DISCORD = "https://discord.gg/uEaAeNwx8R"
 
 -- Tastaturbelegung (Bindings.xml): naechsten Toten wiederbeleben
@@ -83,7 +83,9 @@ local T_DE = {
   DISCORD_POPUP = "Discord-Server |cff4fb3ffForever-Addons|r\nHilfe, Bugs & Ideen\n\nLink mit Strg+C kopieren und im Browser öffnen:",
   WN_TITLE = "Was ist neu im Läutern-Helfer?", WN_CLOSE = "Schließen", WN_NEVER = "Nicht mehr anzeigen",
   WN_HINT = "Jederzeit wieder öffnen mit /lh neu",
-  WN_TEXT = "|cffffd100Neu in 1.2.4|r\n"
+  WN_TEXT = "|cffffd100Neu in 1.2.6: Bannbare Debuffs im Kampf|r\n"
+    .. "WoW Forever lässt Addons im Kampf keine Debuffs mehr lesen. Jetzt zeigt das Spiel sie selbst auf dem Läutern-Symbol an: Debuff-Symbol mit Restzeit und farbigem Rahmen (Gift grün, Krankheit braun, Magie blau). Ein Klick bannt wie gewohnt. Debuffs, die das Addon außerhalb des Kampfes gesehen hat, erkennt es im Kampf zusätzlich am Namen – dann kommen auch Warnung und Warnton.\n\n"
+    .. "|cffffd100Neu in 1.2.4|r\n"
     .. "Fest eingebaut (gemeldet von Spielern): Blutblütengift (Gift) und Wucherwurzeln der Blutblütenfalle (Magie, bewegungsunfähig) aus Un'Goro.\n\n"
     .. "|cffffd100Behoben in 1.2.3|r\n"
     .. "Segen- und Aura-Anzeige meldeten im Kampf fälschlich „fehlt“, weil das Spiel Buffs im Kampf oft geheim hält. Jetzt bleibt der letzte bekannte Stand stehen (auch im Bosskampf), und nach dem Kampf wird neu geprüft. Debuffs werden zusätzlich an ihrem Symbol wiedererkannt, wenn das Spiel im Kampf Name und ID geheim hält.\n\n"
@@ -160,7 +162,9 @@ local T_EN = {
   DISCORD_POPUP = "Discord server |cff4fb3ffForever-Addons|r\nHelp, bugs & ideas\n\nCopy the link with Ctrl+C and open it in your browser:",
   WN_TITLE = "What's new in Paladin Debuffer?", WN_CLOSE = "Close", WN_NEVER = "Don't show again",
   WN_HINT = "Open it again anytime with /lh new",
-  WN_TEXT = "|cffffd100New in 1.2.4|r\n"
+  WN_TEXT = "|cffffd100New in 1.2.6: dispellable debuffs in combat|r\n"
+    .. "WoW Forever no longer lets addons read debuffs in combat. Now the game itself shows them on the Purify icon: debuff icon with remaining time and a colored border (poison green, disease brown, magic blue). Clicking dispels as usual. Debuffs the addon has seen out of combat are also recognized by name in combat, so warnings and sounds work for them too.\n\n"
+    .. "|cffffd100New in 1.2.4|r\n"
     .. "Built in (reported by players): Bloodpetal Poison (poison) and the Bloodpetal Trapper's Entangling Roots (magic, rooted) from Un'Goro.\n\n"
     .. "|cffffd100Fixed in 1.2.3|r\n"
     .. "The blessing and aura tracker wrongly showed \"missing\" in combat because the game often hides buffs during combat. It now keeps the last known state (also in boss fights) and checks again after combat. Debuffs are also recognized by their icon when the game hides name and ID in combat. Column headers fit again in English.\n\n"

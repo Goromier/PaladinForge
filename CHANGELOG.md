@@ -1,7 +1,7 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
 ## 0.5.2 (14.12.2026)
-- **Behoben: Bannbare Debuffs im Kampf** (Heil-Helfer und Läutern-Helfer, Gruppe und Raid). WoW Forever sperrt im Kampf jede Debuff-Abfrage für Addons („Auras cannot be accessed when secret“). Jetzt zeigt das Spiel selbst die bannbaren Debuffs an: Auf jedem Läutern-Symbol liegt ein Aura-Container des Spiels mit Debuff-Symbol, Restzeit und farbigem Rahmen je Art (Gift grün, Krankheit braun, Magie blau). Der Klick geht weiter an das Läutern-Symbol und bannt wie gewohnt. Die Schalter für Gift, Krankheit und Magie im Menü gelten auch hier.
+- **Behoben: Bannbare Debuffs im Kampf** (Heil-Helfer und Läutern-Helfer, Gruppe und Raid). WoW Forever sperrt im Kampf jede Debuff-Abfrage für Addons („Auras cannot be accessed when secret“). Jetzt zeigt das Spiel selbst die bannbaren Debuffs an: Auf jedem Läutern-Symbol liegt ein Aura-Container des Spiels mit Debuff-Symbol, Restzeit und farbigem Rahmen je Art (Gift grün, Krankheit braun, Magie blau). Der Klick geht weiter an das Läutern-Symbol und bannt wie gewohnt. Die Schalter für Gift, Krankheit und Magie im Menü gelten auch hier. Derselbe Fix steckt in Paladin Healer 1.4.11 und Paladin Debuffer 1.2.6.
 - Zusätzlich merkt sich das Addon jeden bannbaren Debuff, den es außerhalb des Kampfes gesehen hat, und fragt im Kampf gezielt danach (das erlaubt das Spiel noch). So kommen bei bekannten Debuffs auch Warnung und Warnton im Kampf.
 - Bewegungs-Debuffs (Segen der Freiheit): Die Abfrage nach Namen läuft jetzt auch im Kampf, wenn das Spiel gar keine Debuff-Liste liefert.
 - `/hh debuffs` zeigt, welche bannbaren Debuffs das Addon sich schon gemerkt hat.
