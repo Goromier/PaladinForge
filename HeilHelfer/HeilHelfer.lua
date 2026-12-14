@@ -2730,7 +2730,7 @@ local function Help()
   Print("/hh groesse 1.2  – alles größer oder kleiner (0.5 bis 2)")
   Print("/hh check  – prüft, ob das Spiel die Lebenspunkte lesen lässt")
   Print("/hh debuffs  – zeigt, welche Debuffs auf dir erkannt werden")
-  Print("/hh container  – Test: kann das Spiel bannbare Debuffs selbst anzeigen (Aura-Container)?")
+  Print("/hh container  – zeigt, ob die Aura-Container (Debuffs im Kampf) bereit sind")
   Print("/hh liste add Name  /  /hh liste weg Name  – eigene Bewegungs-Debuffs (Name oder Zauber-ID)")
   Print("/hh liste add Name gift  /  krankheit  /  magie  – eigener bannbarer Debuff mit Art, z. B. /hh liste add Giftstachel gift")
   Print("/hh liste export  /  /hh liste import  – Liste teilen (eine Zeile zum Kopieren)")
@@ -2934,48 +2934,15 @@ SlashCmdList.HEILHELFER = function(msg)
     if lhErr then Print("|cffff5555Letzter Lesefehler: " .. lhErr .. "|r") end
     Print("Version " .. VERSION)
   elseif cmd == "container" then
-    -- TEST 0.5.2: Hat WoW Forever die Aura-Container (Patch-12.1-Weg fuer
-    -- geheime Debuffs)? Zeigt bei Erfolg die bannbaren Debuffs des Ziels
-    -- (oder von dir) in der Bildschirmmitte, vom Spiel selbst gezeichnet.
-    local unit = plain(UnitExists("target")) and "target" or "player"
-    local function P(k, ok, v) Print(("%s: %s"):format(k, ok and ("|cff33ff33ja|r " .. tostring(v or "")) or ("|cffff5555nein|r " .. tostring(v or "")))) end
-    for _, ft in ipairs({ "AuraContainer", "ManagedAuraContainer" }) do
-      local ok, f = pcall(CreateFrame, ft, nil, UIParent)
-      P("Rahmentyp " .. ft, ok, ok and "" or f)
-      if ok and f then f:Hide() end
-    end
-    local c = HH.testContainer
-    if not c then
-      local ok, f = pcall(CreateFrame, "AuraContainer", nil, UIParent, "CustomAuraContainerTemplate")
-      P("Vorlage CustomAuraContainerTemplate", ok, ok and "" or f)
-      if ok then c = f; HH.testContainer = f end
-    end
-    if c then
-      P("Methode AddAuraGroup", type(c.AddAuraGroup) == "function")
-      P("Methode SetUnit", type(c.SetUnit) == "function")
-      pcall(function()
-        c:ClearAllPoints(); c:SetPoint("CENTER", UIParent, "CENTER", 0, 120); c:SetSize(200, 40); c:Show()
-      end)
-      local okU, eU = pcall(c.SetUnit, c, unit)
-      P("SetUnit(" .. unit .. ")", okU, okU and "" or eU)
-      if not HH.testGroup then
-        local okG, eG = pcall(c.AddAuraGroup, c, "hhtest", "HARMFUL|RAID_PLAYER_DISPELLABLE", { maxFrameCount = 6 })
-        P("AddAuraGroup(bannbare Debuffs)", okG, okG and "" or eG)
-        if c.SetEnabled then P("SetEnabled", pcall(c.SetEnabled, c, true)) end
-        if c.SetAuraGroupEnabled then P("SetAuraGroupEnabled", pcall(c.SetAuraGroupEnabled, c, "hhtest", true)) end
-        HH.testGroup = okG
-      end
-      Print("Lass dir einen bannbaren Debuff geben (auch im Kampf): Erscheint ein Symbol über der Bildschirmmitte, funktioniert der neue Weg. Ziel wechseln und /hh container erneut prüft das Ziel.")
-    end
-    -- Testbau 2: Stand der Container an den Gruppen-Zeilen
-    Print("Testbau: 4 (Abfrage nach Namen im Kampf)")
+    -- Stand der Aura-Container (zeigen bannbare Debuffs auch im Kampf)
+    Print("Testbau: 5 (Aura-Container wie HealBot) – Im Kampf: " .. tostring(InCombatLockdown() and true or false))
     for i, r in ipairs(rows) do
       local d = r.disp
       if d then
         local c = d.auraBox
-        local st = c and ("|cff33ff33da|r, Einheit " .. tostring(d.auraBoxUnit) .. ", sichtbar " .. tostring(c.IsVisible and c:IsVisible())
-          .. ", Größe " .. tostring(math.floor((c:GetWidth() or 0) + 0.5)))
-          or ("|cffff5555fehlt|r " .. tostring(d.auraBoxErr or (c == nil and "nie angelegt" or "")))
+        local st = c and ("|cff33ff33da|r, Einheit " .. tostring(c.lhUnit) .. ", Größe " .. tostring(c.lhSize)
+          .. ", Arten " .. tostring(c.lhSig) .. ", sichtbar " .. tostring(c:IsVisible()))
+          or ("|cffff5555fehlt|r " .. tostring(d.auraBoxErr or "(wird außerhalb des Kampfes gebaut)"))
         Print(("Zeile %d (%s): Container %s"):format(i, tostring(d.unit), st))
       end
     end

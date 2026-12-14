@@ -1,10 +1,11 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
 ## 0.5.2 (14.12.2026)
-- **Behoben: Bannbare Debuffs im Kampf** (Heil-Helfer und Läutern-Helfer, Gruppe und Raid). WoW Forever sperrt im Kampf jede Debuff-Abfrage über Index oder Kennnummer („Auras cannot be accessed when secret“). Erlaubt bleibt die Frage nach einem bestimmten Zauber. Darum merkt sich das Addon jetzt jeden bannbaren Debuff, den es außerhalb des Kampfes gesehen hat (Name, Zauber-ID, Art), und fragt im Kampf gezielt danach – dazu die fest eingebauten und deine eigenen Einträge (`/hh liste add Name gift`). Ein Debuff, den das Addon noch nie außerhalb des Kampfes gesehen hat und der nicht in einer Liste steht, kann im Kampf weiterhin nicht erkannt werden.
+- **Behoben: Bannbare Debuffs im Kampf** (Heil-Helfer und Läutern-Helfer, Gruppe und Raid). WoW Forever sperrt im Kampf jede Debuff-Abfrage für Addons („Auras cannot be accessed when secret“). Jetzt zeigt das Spiel selbst die bannbaren Debuffs an: Auf jedem Läutern-Symbol liegt ein Aura-Container des Spiels mit Debuff-Symbol, Restzeit und farbigem Rahmen je Art (Gift grün, Krankheit braun, Magie blau). Der Klick geht weiter an das Läutern-Symbol und bannt wie gewohnt. Die Schalter für Gift, Krankheit und Magie im Menü gelten auch hier.
+- Zusätzlich merkt sich das Addon jeden bannbaren Debuff, den es außerhalb des Kampfes gesehen hat, und fragt im Kampf gezielt danach (das erlaubt das Spiel noch). So kommen bei bekannten Debuffs auch Warnung und Warnton im Kampf.
 - Bewegungs-Debuffs (Segen der Freiheit): Die Abfrage nach Namen läuft jetzt auch im Kampf, wenn das Spiel gar keine Debuff-Liste liefert.
 - `/hh debuffs` zeigt, welche bannbaren Debuffs das Addon sich schon gemerkt hat.
-- Neu: `/hh container` prüft, ob das Spiel die Aura-Container anbietet.
+- Neu: `/hh container` zeigt, ob die Aura-Container bereit sind.
 - **Behoben: Eigene Gifte, Krankheiten und Magie aus der Liste wurden nicht als bannbar erkannt** (Heil-Helfer). `/hh liste add` war bisher nur für Bewegungs-Debuffs (Segen der Freiheit) gedacht, ein Gift wie Giftstachel wurde dort nie als Gift angezeigt. Jetzt kann man die Art dazuschreiben: `/hh liste add Giftstachel gift` (auch `krankheit` oder `magie`, Name oder Zauber-ID). Ohne Art bleibt es ein Bewegungs-Eintrag. Die Liste zeigt solche Einträge als „Name [Gift]“. Derselbe Fix steckt in Paladin Healer 1.4.10.
 - Hinweis: Im Kampf hält WoW Forever Namen geheim. Ein Eintrag über den Namen greift sicher, wenn das Addon den Debuff einmal lesbar gesehen hat (z. B. außerhalb des Kampfes); mit der Zauber-ID greift er immer, sobald die ID lesbar ist.
 

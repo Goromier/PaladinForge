@@ -855,60 +855,152 @@ end
 
 
 ------------------------------------------------------------
--- NEU 0.5.2 / 1.4.11: Aura-Container des Spiels.
--- Seit den 12.1-Regeln sperrt WoW Forever im Kampf jede Debuff-Abfrage fuer
--- Addons ("Auras cannot be accessed when secret while tainted"). Erlaubt ist
--- nur noch, dem Spiel zu sagen, WAS es zeigen soll: Ein Aura-Container liegt
--- unter dem Laeutern-Symbol und zeigt die bannbaren Debuffs der Einheit, vom
--- Spiel selbst gezeichnet. Das Symbol darueber bleibt klickbar (Bannen per
--- Klick), wird im Kampf ohne lesbaren Debuff aber durchsichtig.
+-- NEU 0.5.2: Aura-Container des Spiels (Weg fuer den Kampf).
+-- Seit den 12.1-Regeln darf ein Addon im Kampf Debuffs nicht mehr LESEN,
+-- aber vom Spiel ANZEIGEN lassen: Das Addon legt einen Aura-Container an,
+-- gibt ihm einen Filter ("HARMFUL|RAID" = was du bannen kannst) und eigene
+-- Texturen; das Spiel fuellt sie selbst. Regeln dabei:
+--   * Container nur ausserhalb des Kampfes bauen und einschalten.
+--   * Reihenfolge: anlegen -> platzieren -> SetUnit -> AddAuraGroup ->
+--     SetEnabled zuletzt.
+--   * Nichts aus den Knoepfen zuruecklesen (im Kampf geheim).
+--   * Maus aus, damit der Klick beim Laeutern-Symbol darunter ankommt.
 ------------------------------------------------------------
-local AURA_FILTER = "HARMFUL|RAID_PLAYER_DISPELLABLE"
-local function AttachAuraBox(b, unit)
-  if b.auraBox ~= nil then return b.auraBox end
-  b.auraBox = false
+local AURA_FILTER = "HARMFUL|RAID"
+local AURA_COLORS = { Poison = { 0.1, 0.8, 0.1 }, Disease = { 0.75, 0.55, 0.15 }, Magic = { 0.2, 0.5, 1 } }
+local auraBoxes = {}
+
+local function AuraTypes()
+  local db = HeilHelferDB
+  local types, keys = {}, {}
+  if db.poison then types.Poison = true; keys[#keys + 1] = "P" end
+  if db.disease then types.Disease = true; keys[#keys + 1] = "D" end
+  if db.magic and cache.magic then types.Magic = true; keys[#keys + 1] = "M" end
+  return types, table.concat(keys)
+end
+
+local function RetireAuraBox(c)
+  if not c then return end
+  pcall(c.Hide, c)
+  if c.SetEnabled then pcall(c.SetEnabled, c, false) end
+end
+
+local function BuildAuraBox(b, unit, size, types, sig)
   local parent = b:GetParent()
   local ok, c = pcall(CreateFrame, "AuraContainer", nil, parent, "CustomAuraContainerTemplate")
-  if not ok or not c or type(c.AddAuraGroup) ~= "function" then b.auraBoxErr = "CreateFrame: " .. tostring(c) return false end
-  pcall(function()
-    c:SetAllPoints(b)
-    c:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
-    if c.EnableMouse then c:EnableMouse(false) end
-  end)
-  local okG, eG = pcall(c.AddAuraGroup, c, "hhdisp", AURA_FILTER, {
-    maxFrameCount = 1,
-    initializeFrame = function(f)
-      -- Knopf fuellt den Container (passt sich so an jede Symbolgroesse an)
-      pcall(function()
-        f:ClearAllPoints()
-        f:SetAllPoints(c)
-      end)
-      if f.SetMouseMotionEnabled then pcall(f.SetMouseMotionEnabled, f, false) end
-      if f.EnableMouse then pcall(f.EnableMouse, f, false) end
-    end,
-  })
-  if not okG then b.auraBoxErr = "AddAuraGroup: " .. tostring(eG) pcall(c.Hide, c) return false end
-  -- sicherheitshalber einschalten (Standard ist nicht dokumentiert)
-  if c.SetEnabled then pcall(c.SetEnabled, c, true) end
-  if c.SetAuraGroupEnabled then pcall(c.SetAuraGroupEnabled, c, "hhdisp", true) end
-  b.auraBox = c
-  b.auraBoxUnit = nil
-  if unit then
-    local okU, eU = pcall(c.SetUnit, c, unit)
-    if okU then b.auraBoxUnit = unit else b.auraBoxErr = "SetUnit: " .. tostring(eU) end
+  if not ok or not c or type(c.AddAuraGroup) ~= "function" then
+    b.auraBoxErr = "CreateFrame: " .. tostring(c)
+    return nil
   end
+  local colorMap
+  if CreateColor then
+    colorMap = {}
+    for t, rgb in pairs(AURA_COLORS) do colorMap[t] = CreateColor(rgb[1], rgb[2], rgb[3]) end
+  end
+  local okB, err = pcall(function()
+    c:Hide()
+    c:ClearAllPoints()
+    c:SetPoint("CENTER", b, "CENTER", 0, 0)
+    c:SetSize(size, size)
+    c:SetFrameLevel(b:GetFrameLevel() + 6)
+    if c.SetMouseClickEnabled then c:SetMouseClickEnabled(false) end
+    if c.SetMouseMotionEnabled then c:SetMouseMotionEnabled(false) end
+    c:SetUnit(unit)
+    c:AddAuraGroup("disp", AURA_FILTER, {
+      maxFrameCount = 1,
+      candidateFilters = { includeDispelTypes = types },
+      layout = { elementWidth = size, elementHeight = size, elementSpacing = 0, lineSpacing = 0,
+                 groupSpacing = 0, elementSpacingX = 0, elementSpacingY = 0, gapX = 0 },
+      initializeFrame = function(f)
+        pcall(function()
+          f:SetSize(size, size)
+          if f.SetMouseClickEnabled then f:SetMouseClickEnabled(false) end
+          if f.SetMouseMotionEnabled then f:SetMouseMotionEnabled(false) end
+          if not f.lhBorder then
+            -- farbiger Rahmen je Art (Gift gruen, Krankheit braun, Magie blau)
+            local bd = f:CreateTexture(nil, "BACKGROUND")
+            bd:SetAllPoints(f)
+            bd:SetColorTexture(1, 1, 1, 1)
+            f.lhBorder = bd
+            local opt = { customDispelColorMap = colorMap }
+            if Enum and Enum.CustomAuraButtonDispelTypeTextureStyle then
+              opt.style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset
+            end
+            if f.AddDispelTypeTexture then pcall(f.AddDispelTypeTexture, f, bd, opt)
+            elseif f.SetAuraBorder then pcall(f.SetAuraBorder, f, bd, opt) end
+          end
+          if not f.lhIcon then
+            local ic = f:CreateTexture(nil, "ARTWORK")
+            ic:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -2)
+            ic:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -2, 2)
+            ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            f.lhIcon = ic
+            f:SetIcon(ic)
+          end
+          if f.SetDurationCooldown and not f.lhCD then
+            local cd = CreateFrame("Cooldown", nil, f, "CooldownFrameTemplate")
+            cd:SetAllPoints(f.lhIcon)
+            cd:SetReverse(true)
+            cd:SetDrawEdge(false)
+            if cd.SetHideCountdownNumbers then cd:SetHideCountdownNumbers(true) end
+            f.lhCD = cd
+            f:SetDurationCooldown(cd)
+          end
+        end)
+      end,
+    })
+    c:SetEnabled(true)
+  end)
+  if not okB then
+    pcall(c.Hide, c)
+    b.auraBoxErr = tostring(err)
+    return nil
+  end
+  c.lhSize, c.lhSig, c.lhUnit, c.lhShown = size, sig, unit, false
+  b.auraBoxErr = nil
   return c
 end
 
-local function SetAuraBoxUnit(b, unit)
-  local c = b.auraBox
-  if not c or not unit or b.auraBoxUnit == unit then return end
-  if pcall(c.SetUnit, c, unit) then b.auraBoxUnit = unit end
+-- Merkt ein Laeutern-Symbol fuer den Container vor; gebaut wird beim
+-- naechsten Zeichnen ausserhalb des Kampfes (dann stimmt auch die Groesse).
+local function AttachAuraBox(b, unit)
+  if b.wantAuraBox then return end
+  b.wantAuraBox = true
+  auraBoxes[#auraBoxes + 1] = b
 end
 
-local function SetAuraBoxShown(b, on)
+local function UpdateAuraBox(b, unit, enabled)
+  if not b.wantAuraBox then return end
+  unit = unit or b.unit or "player"
   local c = b.auraBox
-  if c then pcall(c.SetShown, c, on and true or false) end
+  if not InCombatLockdown() then
+    local w = b:GetWidth() or 0
+    local size = math.floor(w + 0.5)
+    local types, sig = AuraTypes()
+    if size >= 8 and (not c or c.lhSize ~= size or c.lhSig ~= sig) then
+      RetireAuraBox(c)
+      c = nil
+      b.auraBox = nil
+      if sig ~= "" then
+        c = BuildAuraBox(b, unit, size, types, sig)
+        b.auraBox = c
+      end
+    end
+  end
+  if not c then return end
+  if c.lhUnit ~= unit then
+    if pcall(c.SetUnit, c, unit) then c.lhUnit = unit else pcall(c.Hide, c); c.lhShown = false; return end
+  end
+  local want = (enabled and b:IsVisible()) and true or false
+  if c.lhShown ~= want then
+    c.lhShown = want
+    if want then
+      pcall(c.Show, c)
+      if c.UpdateAllAuras then pcall(c.UpdateAllAuras, c) end
+    else
+      pcall(c.Hide, c)
+    end
+  end
 end
 
 local function Show(name)
@@ -970,13 +1062,7 @@ end
 local function DrawIconRaw(b, d, spell, known, enabled, unit, count)
   b.data = d
   local db = HeilHelferDB
-  if b.auraBox then
-    SetAuraBoxUnit(b, unit)
-    if b.auraBoxOn ~= (enabled and true or false) then
-      b.auraBoxOn = enabled and true or false
-      SetAuraBoxShown(b, b.auraBoxOn)
-    end
-  end
+  pcall(UpdateAuraBox, b, unit, enabled)
 
   if not enabled then
     b.icon:SetTexture(b.fallback)
@@ -1158,7 +1244,7 @@ ns.LH = { SetLanguage = SetLanguage,
   T = T, TEX = TEX, SPELL = SPELL, cache = cache,
   ResolveSpells = ResolveSpells, BuildMoveList = BuildMoveList, RefreshCache = RefreshCache,
   ScanUnit = ScanUnit, MakeIcon = MakeIcon, DrawIcon = DrawIcon,
-  AttachAuraBox = AttachAuraBox, SetAuraBoxUnit = SetAuraBoxUnit, SetAuraBoxShown = SetAuraBoxShown,
+  AttachAuraBox = AttachAuraBox,
   IsBoss = IsBoss, ProcGlow = ProcGlow, NoteAuraUpdate = NoteAuraUpdate,
   AddCustom = AddCustom, RemoveCustom = RemoveCustom,
   GetAura = GetAura, Classify = Classify, CustomListText = CustomListText, LossOfControlMove = LossOfControlMove,
