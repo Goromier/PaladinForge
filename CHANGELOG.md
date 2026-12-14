@@ -1,7 +1,7 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
 ## 0.5.1 (14.12.2026)
-- **Behoben: Krankheiten (und andere bannbare Debuffs) bei Gruppenmitgliedern im Kampf wurden nicht angezeigt.** Liefert das Spiel im Kampf über die normale Abfrage nichts, fragt das Addon jetzt zusätzlich die Liste der bannbaren Debuffs über ihre Kennnummern ab. Diese Liste hält WoW Forever nicht geheim. Gilt für Heil-Helfer und Läutern-Helfer.
+- **Behoben: Krankheiten (und andere bannbare Debuffs) bei Gruppenmitgliedern im Kampf wurden nicht angezeigt.** Liefert das Spiel im Kampf über die normale Abfrage nichts, fragt das Addon jetzt zusätzlich die Liste der bannbaren Debuffs über ihre Kennnummern ab. Diese Liste hält WoW Forever nicht geheim. Gilt für Heil-Helfer (1.4.8) und Läutern-Helfer (jetzt 1.2.5).
 - Neu: `/hh debuffs party1` (bis `party4`) prüft ein Gruppenmitglied statt dich selbst.
 - CurseForge-Projekt-ID in der toc, damit die CurseForge-App Updates erkennt.
 

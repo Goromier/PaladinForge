@@ -8,7 +8,7 @@
 local ADDON, ns = ...
 local LH = CreateFrame("Frame", "LaeuternHelferCore")
 
-local VERSION = "1.2.4"
+local VERSION = "1.2.5"
 local DISCORD = "https://discord.gg/uEaAeNwx8R"
 
 -- Tastaturbelegung (Bindings.xml): naechsten Toten wiederbeleben
@@ -931,7 +931,7 @@ local function ScanUnit(unit)
     end
   end
 
-  -- FIX (Paladin Forge 0.5.1): Gruppe im Kampf. Liefert die Index-Abfrage
+  -- FIX 1.2.5: Gruppe im Kampf. Liefert die Index-Abfrage
   -- nichts, das Spiel nach den Kennnummern bannbarer Debuffs fragen (diese
   -- Liste ist nicht geheim). RAID = was DU bannen kannst;
   -- RAID_PLAYER_DISPELLABLE als Ersatz, dann aber ohne Fluch.
