@@ -8,7 +8,7 @@
 -- gleiche Einstellungen). Ein-/Ausschalten wirkt nach /reload.
 ------------------------------------------------------------
 local ADDON = ...
-local VERSION = "0.5.3"
+local VERSION = "0.6.0"
 
 local CLIENT_DE = (GetLocale() == "deDE")
 local IS_DE = CLIENT_DE
@@ -43,8 +43,8 @@ local MODULES = {
     infoEN = "Tank rotation, cooldowns, warnings",
     slash = "SCHUTZHELFER",    roles = { tank = true } },
   { folder = "SiegelHelfer",   de = "Siegel-Helfer", en = "Paladin Seals",
-    infoDE = "Siegel-Slots, Restlaufzeit, Richturteil",
-    infoEN = "Seal slots, remaining time, Judgement",
+    infoDE = "Siegel-Slots, Restlaufzeit, Entf. Zorn-Stapel, Wechsel-Hinweis",
+    infoEN = "Seal slots, remaining time, Unsealed Wrath stacks, swap hint",
     slash = "SIEGELHELFER",    roles = { heal = true, tank = true, ret = true } },
   { folder = "TankGuide",      de = "Paladin-Guide", en = "Paladin Guide",
     infoDE = "Guides: Schutz, Heilig, Schockadin, Vergelter",

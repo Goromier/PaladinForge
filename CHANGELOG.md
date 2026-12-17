@@ -1,5 +1,15 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.6.0 (17.12.2026)
+- **Siegel-Helfer 1.3.0 (Paladin Seals) übernommen.** Bisher steckte hier noch 1.0.1.
+  - **Neu: Stapel von Entfesselter Zorn.** Unter jedem Siegel-Symbol zeigen drei Punkte und eine Zahl, wie viele Stapel (bis 3) auf dem Gegner liegen, auch im Kampf (Anzeige direkt vom Spiel, dazu Zählung über die Nahkampfschläge).
+  - **Neu: Wechsel-Hinweis.** Bei voller Stapelzahl erscheint „Wechseln: <Siegel>“ mit blauem Leuchten und Ton, nach dem Auslösen „Zurück: <Siegel>“. Befehl ↔ Rechtschaffenheit als Paar, sonst das nächste gelernte Siegel.
+  - **Neu: Schwungbalken** unter der Leiste, in der Farbe des aktiven Siegels.
+  - **Neu: Warnton wählbar** (Raid-Warnung, Bereitschaft, Wecker, Flüstern oder eigene Datei `Warnton.ogg` im SiegelHelfer-Ordner), eigener Schalter für den Wechsel-Ton.
+  - Menü erweitert (Stapel, Ab-Stapel, Schwungbalken, Ton), Eintrag unter Esc > Optionen > AddOns. Der eigene Minimap-Knopf des Siegel-Helfers bleibt in Paladin Forge aus, der Forge-Knopf reicht.
+  - Behoben: Furor-Symbol, alle Siegel-Ränge werden erkannt, Siegelnamen im Tooltip in der richtigen Sprache.
+- Modul-Beschreibung im Forge-Menü angepasst.
+
 ## 0.5.3 (17.12.2026)
 - **Neu: Tooltip zeigt, was gebannt wird** (Heil-Helfer und Läutern-Helfer, Gruppe und Raid; Vorschlag von Michael). Fährt man mit der Maus über das Läutern-Symbol, steht im Tooltip jetzt der Zauber (Läutern bzw. Reinigung des Glaubens), „Zu bannen:“ mit der Art in Farbe (Gift grün, Krankheit braun, Magie blau), der Name des Debuffs, das Ziel in Klassenfarbe und „+1 weiterer bannbarer Debuff“, wenn mehr drauf ist. Im Kampf, wenn WoW Forever dem Addon den Debuff verschweigt, zeigt der Tooltip den Spiel-Tooltip des ersten bannbaren Debuffs (Art oben rechts). Derselbe Stand steckt in Paladin Healer 1.4.12 und Paladin Debuffer 1.2.8.
 - **Neu: Kopfleiste ohne Gruppe ausblenden** (Läutern-Helfer, aus Paladin Debuffer 1.2.7). Bist du in keiner Gruppe, verschwinden Verschiebe-Balken und Spaltenköpfe; deine eigene Zeile bleibt. Abschaltbar im Menü unter „Anzeige“, `/lh test` zeigt die Leiste zum Verschieben.
