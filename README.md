@@ -18,7 +18,7 @@ Choose your role – **Healer, Tank or Retribution** – and Paladin Forge switc
 | **Paladin Healer** | Party & raid frames, click healing, incoming heals, cleanse | ✅ | | |
 | **Paladin Debuffer** | Poison, disease, magic & snares on you and your group – one click to cleanse | | ✅ | ✅ |
 | **Paladin Tank** | Tank rotation helper, single target / AoE, cooldown bar, warnings | | ✅ | |
-| **Paladin Seals** | Clickable seal slots, remaining time, Judgement button, Unsealed Wrath stacks + swap hint | ✅ | ✅ | ✅ |
+| **Paladin Seals** | Seal arc next to your character (swing timer, clickable seals), seal slots, Judgement button, Unsealed Wrath stacks + swap hint | ✅ | ✅ | ✅ |
 | **Paladin Guide** | In-game guides: Protection, Holy, Shockadin, Retribution | ✅ | ✅ | ✅ |
 
 Every module can also be switched on or off by hand in the menu.

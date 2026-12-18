@@ -1,5 +1,13 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.0 (18.12.2026)
+- **Siegel-Helfer 1.4.0 (Paladin Seals) übernommen.**
+  - **Neu: Siegel-Bogen neben deiner Figur.** Ein weicher, leuchtender Bogen in Siegelfarbe zeigt die Restzeit, innen läuft der Schwungtimer mit. In der Mitte steht das aktive Siegel mit großer Restzeit, daneben das Echo mit Stapeln, oben das Wechsel-Siegel. Beide Siegel-Symbole sind klickbar. Wahlweise links oder rechts (gespiegelt), Größe einstellbar, Siegel-Leiste abschaltbar.
+  - **Genaue Siegelzeit auch im Kampf** über die Buff-Nummer des Siegels, das Spiel zeichnet die Uhr selbst, wenn die Zahlen geheim sind.
+  - **Treffer sicherer erkannt:** Parierte oder verfehlte Schläge zählen keinen Stapel von Entfesselter Zorn mehr.
+  - **Neu: Siegel-Paar nach Waffentempo** (Option) und **Ton „Glocke“** mit eigener Lautstärke in 10-%-Schritten.
+- Modul-Beschreibung im Forge-Menü angepasst.
+
 ## 0.6.0 (17.12.2026)
 - **Siegel-Helfer 1.3.0 (Paladin Seals) übernommen.** Bisher steckte hier noch 1.0.1.
   - **Neu: Stapel von Entfesselter Zorn.** Unter jedem Siegel-Symbol zeigen drei Punkte und eine Zahl, wie viele Stapel (bis 3) auf dem Gegner liegen, auch im Kampf (Anzeige direkt vom Spiel, dazu Zählung über die Nahkampfschläge).

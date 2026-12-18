@@ -68,6 +68,8 @@ for mod in MODULES:
     for fn in os.listdir(os.path.join(SRC, mod)):
         if fn.endswith(".tga"):
             shutil.copy(os.path.join(SRC, mod, fn), os.path.join(dst, mod, fn))
+        elif os.path.isdir(os.path.join(SRC, mod, fn)):     # z. B. Sounds/, Textures/
+            shutil.copytree(os.path.join(SRC, mod, fn), os.path.join(dst, mod, fn))
     for lf in mfiles:
         rel = mod + "/" + lf
         code = open(os.path.join(SRC, mod, lf), encoding="utf-8").read()
