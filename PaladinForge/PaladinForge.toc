@@ -5,7 +5,7 @@
 ## Notes: All Paladin addons of the Addon Schmiede in one menu: choose your role (Healer, Tank, Retribution) and the matching modules are switched on – Paladin Healer, Paladin Debuffer, Paladin Tank, Paladin Seals and Paladin Guide. Command: /paladin
 ## Notes-deDE: Alle Paladin-Addons der Addon-Schmiede in einem Menü: Rolle wählen (Heilen, Tank, Vergelter) und die passenden Module werden eingeschaltet – Heil-Helfer, Läutern-Helfer, Schutz-Helfer, Siegel-Helfer und Paladin-Guide. Befehl: /paladin
 ## Author: Goromier
-## Version: 0.7.0
+## Version: 0.7.1
 ## X-Curse-Project-ID: 1873330
 ## OptionalDeps: HeilHelfer, LaeuternHelfer, SchutzHelfer, SiegelHelfer, TankGuide
 ## SavedVariables: PaladinForgeMem

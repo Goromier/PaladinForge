@@ -1155,11 +1155,14 @@ ev:SetScript("OnEvent", function(self, event, ...)
     holder:Show()
     RegisterOptions()
 
-    self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-    self:RegisterEvent("PLAYER_DEAD")
-    self:RegisterEvent("PLAYER_REGEN_ENABLED")
-    self:RegisterEvent("SPELLS_CHANGED")
-    self:RegisterEvent("LEARNED_SPELL_IN_TAB")
+    -- Einzeln geschuetzt: Forever kennt nicht jedes Ereignis (z. B. LEARNED_SPELL_IN_TAB)
+    if not pcall(self.RegisterUnitEvent, self, "UNIT_SPELLCAST_SUCCEEDED", "player") then
+      pcall(self.RegisterEvent, self, "UNIT_SPELLCAST_SUCCEEDED")
+    end
+    for _, e in ipairs({ "PLAYER_DEAD", "PLAYER_REGEN_ENABLED", "SPELLS_CHANGED",
+                         "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE" }) do
+      pcall(self.RegisterEvent, self, e)
+    end
     -- Kampflog: nicht jeder Client erlaubt ihn Addons
     pcall(self.RegisterEvent, self, "COMBAT_LOG_EVENT_UNFILTERED")
     Print(L("geladen (", "loaded (") .. VERSION .. L("). Menü: /schutz – Hilfe: /schutz hilfe",
@@ -1167,14 +1170,15 @@ ev:SetScript("OnEvent", function(self, event, ...)
   elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
     OnCombatLog()
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
-    local _, _, spellID = ...
+    local unit, _, spellID = ...
+    if unit ~= "player" then return end
     OnCast(spellID)
   elseif event == "PLAYER_DEAD" then
     track.zorn, track.seal, track.furor, track.aura = nil, nil, nil, nil
     wipe(enemies)
   elseif event == "PLAYER_REGEN_ENABLED" then
     wipe(enemies)
-  elseif event == "SPELLS_CHANGED" or event == "LEARNED_SPELL_IN_TAB" then
+  elseif event == "SPELLS_CHANGED" or event == "LEARNED_SPELL_IN_TAB" or event == "LEARNED_SPELL_IN_SKILL_LINE" then
     ResolveSpells()
     Layout()
   end

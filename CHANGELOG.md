@@ -1,5 +1,9 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.1 (20.12.2026)
+- **Wichtiger Fehler behoben im Siegel-Helfer und Schutz-Helfer:** Beide wollten beim Start ein Ereignis anmelden, das WoW Forever nicht mehr kennt. Dabei brach die Anmeldung ab. Im Siegel-Helfer kamen deshalb keine Schläge an (Schwungtimer, Stapel im Kampf, Treffer), im Schutz-Helfer fehlte der Kampflog. Jetzt wird jedes Ereignis einzeln angemeldet.
+- **Siegel-Helfer 1.4.1 übernommen:** Stapel von Entfesselter Zorn werden im Kampf genauer gezählt, der Wechsel-Hinweis kommt nicht mehr zu früh. Der Schwungtimer im Siegel-Bogen hat jetzt eine eigene Option „Schwungtimer im Bogen“ (standardmäßig an) und hängt nicht mehr am alten Schwungbalken. Die Linie ist breiter und heller. Ist die Schlagdauer im Kampf geheim, nimmt das Addon die zuletzt bekannte Dauer. `/siegel status` zeigt die gemeldeten Schläge.
+
 ## 0.7.0 (18.12.2026)
 - **Siegel-Helfer 1.4.0 (Paladin Seals) übernommen.**
   - **Neu: Siegel-Bogen neben deiner Figur.** Ein weicher, leuchtender Bogen in Siegelfarbe zeigt die Restzeit, innen läuft der Schwungtimer mit. In der Mitte steht das aktive Siegel mit großer Restzeit, daneben das Echo mit Stapeln, oben das Wechsel-Siegel. Beide Siegel-Symbole sind klickbar. Wahlweise links oder rechts (gespiegelt), Größe einstellbar, Siegel-Leiste abschaltbar.
