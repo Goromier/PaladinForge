@@ -1,5 +1,11 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.2 (21.12.2026)
+- **Heil-Helfer 1.4.13 übernommen:** Die Warnung „LÄUTERN: Name“ kommt jetzt auch im Kampf. WoW Forever verschweigt dem Addon dort fast alle Debuffs, darum zeigt jetzt das Spiel selbst Warntext und Debuff-Symbol an, sobald ein bannbarer Debuff auf dir oder deiner Gruppe liegt.
+- **Siegel-Helfer 1.4.2 übernommen:** Siegel-Restzeit, Echo und der Wechsel-/Zurück-Hinweis kommen jetzt direkt vom Spiel und stimmen darum auch im Kampf.
+- **Neu im Siegel-Helfer:** Der Wechsel-Hinweis als Text lässt sich im Menü („Wechsel-Hinweis als Text“) oder mit `/siegel hinweis an|aus` abschalten, Ton und Leuchten bleiben.
+- **Außerdem aus Siegel-Helfer 1.4.2:** Der Wechsel-Hinweis kommt wieder. Der heilige Schaden der Siegel hatte die Stapel-Zählung im Kampf blockiert. Die Siegel-Restzeit im Kampf stimmt wieder (Befehl-Treffer setzten sie bisher jedes Mal auf 30 zurück). Wechsel- und Zurück-Hinweis erscheinen nur noch im Kampf und nicht mehr doppelt. Restzeiten werden wie in der Buff-Leiste abgerundet.
+
 ## 0.7.1 (20.12.2026)
 - **Wichtiger Fehler behoben im Siegel-Helfer und Schutz-Helfer:** Beide wollten beim Start ein Ereignis anmelden, das WoW Forever nicht mehr kennt. Dabei brach die Anmeldung ab. Im Siegel-Helfer kamen deshalb keine Schläge an (Schwungtimer, Stapel im Kampf, Treffer), im Schutz-Helfer fehlte der Kampflog. Jetzt wird jedes Ereignis einzeln angemeldet.
 - **Siegel-Helfer 1.4.1 übernommen:** Stapel von Entfesselter Zorn werden im Kampf genauer gezählt, der Wechsel-Hinweis kommt nicht mehr zu früh. Der Schwungtimer im Siegel-Bogen hat jetzt eine eigene Option „Schwungtimer im Bogen“ (standardmäßig an) und hängt nicht mehr am alten Schwungbalken. Die Linie ist breiter und heller. Ist die Schlagdauer im Kampf geheim, nimmt das Addon die zuletzt bekannte Dauer. `/siegel status` zeigt die gemeldeten Schläge.
