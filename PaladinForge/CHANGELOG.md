@@ -1,5 +1,14 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.4 (22.12.2026)
+- **Behoben: Kein Warnton beim Läutern im Kampf** (Heil-Helfer 1.4.14, Läutern-Helfer 1.2.10). Die Warnzeile war da, der Ton blieb stumm. Jetzt meldet das Addon schon vor dem Kampf alle bekannten Gifte, Krankheiten und Magie-Debuffs an, und das Spiel spielt den Ton selbst. Das gilt für dich und deine Gruppe, im Schlachtzug für deine eigene Gruppe.
+- **Behoben: Alle Segen-Symbole leuchteten mitten im Kampf auf, obwohl die Segen aktiv waren.** Das Addon hielt „keine Buffs lesbar“ für „kein Segen da“. Jetzt bleibt der letzte sichere Stand stehen, solange das Spiel die Buffs verschweigt oder jemand zu weit weg ist.
+- `/hh container` und `/lh container` zeigen, wie viele Töne angemeldet sind.
+
+## 0.7.3 (22.12.2026)
+- **Läutern-Helfer 1.2.9 übernommen:** Die große Warnung „LÄUTERN: Name“ und der Warnton kommen im Kampf jetzt auch bei Debuffs, die das Addon noch nicht kennt (wie im Heil-Helfer seit 0.7.2). Das Spiel zeigt Warntext und Debuff-Symbol selbst an, für dich und deine Gruppe, im Schlachtzug für deine eigene Gruppe.
+- Neu: `/lh container` zeigt, ob die Kampf-Warnzeilen bereit sind.
+
 ## 0.7.2 (21.12.2026)
 - **Heil-Helfer 1.4.13 übernommen:** Die Warnung „LÄUTERN: Name“ kommt jetzt auch im Kampf. WoW Forever verschweigt dem Addon dort fast alle Debuffs, darum zeigt jetzt das Spiel selbst Warntext und Debuff-Symbol an, sobald ein bannbarer Debuff auf dir oder deiner Gruppe liegt.
 - **Siegel-Helfer 1.4.2 übernommen:** Siegel-Restzeit, Echo und der Wechsel-/Zurück-Hinweis kommen jetzt direkt vom Spiel und stimmen darum auch im Kampf.
