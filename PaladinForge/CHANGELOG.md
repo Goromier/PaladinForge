@@ -1,5 +1,9 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.3 (22.12.2026)
+- **Läutern-Helfer 1.2.9 übernommen:** Die große Warnung „LÄUTERN: Name“ und der Warnton kommen im Kampf jetzt auch bei Debuffs, die das Addon noch nicht kennt (wie im Heil-Helfer seit 0.7.2). Das Spiel zeigt Warntext und Debuff-Symbol selbst an, für dich und deine Gruppe, im Schlachtzug für deine eigene Gruppe.
+- Neu: `/lh container` zeigt, ob die Kampf-Warnzeilen bereit sind.
+
 ## 0.7.2 (21.12.2026)
 - **Heil-Helfer 1.4.13 übernommen:** Die Warnung „LÄUTERN: Name“ kommt jetzt auch im Kampf. WoW Forever verschweigt dem Addon dort fast alle Debuffs, darum zeigt jetzt das Spiel selbst Warntext und Debuff-Symbol an, sobald ein bannbarer Debuff auf dir oder deiner Gruppe liegt.
 - **Siegel-Helfer 1.4.2 übernommen:** Siegel-Restzeit, Echo und der Wechsel-/Zurück-Hinweis kommen jetzt direkt vom Spiel und stimmen darum auch im Kampf.
