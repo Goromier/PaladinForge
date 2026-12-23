@@ -1,0 +1,26 @@
+# Einstellungen für den BigWigs Packager (https://github.com/BigWigsMods/packager).
+# In die Zip kommt nur der Ordner PaladinForgeAIO. Den baut vorher tools/build-aio.py.
+package-as: PaladinForgeAIO
+
+move-folders:
+  PaladinForgeAIO/PaladinForgeAIO: PaladinForgeAIO
+
+ignore:
+  - CHANGELOG.md
+  - LICENSE
+  - README.md
+  - release-notes.md
+  - tools
+  - HeilHelfer
+  - LaeuternHelfer
+  - PaladinForge
+  - SchutzHelfer
+  - SiegelHelfer
+  - TankGuide
+  - media
+  - screenshots
+
+# Diese Datei legt der Ablauf in .github/workflows/curseforge.yml an.
+manual-changelog:
+  filename: release-notes.md
+  markup-type: markdown
