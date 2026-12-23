@@ -1,5 +1,8 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.6 (24.12.2026)
+- **Behoben: Fehlermeldung vom Siegel-Helfer nach dem Einloggen** (Siegel-Helfer 1.4.3). Das Spiel sperrt an einer Stelle die Rückmeldung, wann der Wechsel- oder Zurück-Hinweis erscheint. Das Addon fängt die Sperre jetzt ab, Ton und Leuchten richten sich dann nach der eigenen Stapel-Zählung.
+
 ## 0.7.5 (23.12.2026)
 - **Neu: Lautstärke-Regler für den Warnton** (Heil-Helfer 1.4.15, Läutern-Helfer 1.2.11). Im Menü von `/hh` und `/lh` unter „Warnton“ von 10 bis 100 % in 10er-Schritten, jedes Modul für sich. Beim Loslassen hörst du den Ton zur Probe.
 - Unter 100 % kommt beim Läutern ein eigener Ton. Das Spiel spielt diesen Ton im Kampf selbst ab und kann den Originalton dabei nicht leiser machen.
