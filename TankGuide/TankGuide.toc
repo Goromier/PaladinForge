@@ -6,6 +6,7 @@
 ## Notes-deDE: Paladin-Guides im Spiel (WoW Forever): Schutz, Heilig, Schockadin und Vergelter – Talentbaum mit markierter Skillung, Rotation, Cooldowns, Levelpfad mit deiner Stufe, Werte-Prio, Buffs und Pre-Raid BiS mit Symbolen, Werten, Fundorten und Haken. Befehl: /tankguide
 ## Author: Goromier
 ## Version: 1.1.0
+## X-Curse-Project-ID: 1871181
 ## SavedVariablesPerCharacter: TankGuideDB
 
 GuideData.lua
