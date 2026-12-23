@@ -8,7 +8,7 @@
 -- gleiche Einstellungen). Ein-/Ausschalten wirkt nach /reload.
 ------------------------------------------------------------
 local ADDON = ...
-local VERSION = "0.7.5"
+local VERSION = "0.7.6"
 
 local CLIENT_DE = (GetLocale() == "deDE")
 local IS_DE = CLIENT_DE
