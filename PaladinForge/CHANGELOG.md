@@ -1,5 +1,9 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.5 (23.12.2026)
+- **Neu: Lautstärke-Regler für den Warnton** (Heil-Helfer 1.4.15, Läutern-Helfer 1.2.11). Im Menü von `/hh` und `/lh` unter „Warnton“ von 10 bis 100 % in 10er-Schritten, jedes Modul für sich. Beim Loslassen hörst du den Ton zur Probe.
+- Unter 100 % kommt beim Läutern ein eigener Ton. Das Spiel spielt diesen Ton im Kampf selbst ab und kann den Originalton dabei nicht leiser machen.
+
 ## 0.7.4 (22.12.2026)
 - **Behoben: Kein Warnton beim Läutern im Kampf** (Heil-Helfer 1.4.14, Läutern-Helfer 1.2.10). Die Warnzeile war da, der Ton blieb stumm. Jetzt meldet das Addon schon vor dem Kampf alle bekannten Gifte, Krankheiten und Magie-Debuffs an, und das Spiel spielt den Ton selbst. Das gilt für dich und deine Gruppe, im Schlachtzug für deine eigene Gruppe.
 - **Behoben: Alle Segen-Symbole leuchteten mitten im Kampf auf, obwohl die Segen aktiv waren.** Das Addon hielt „keine Buffs lesbar“ für „kein Segen da“. Jetzt bleibt der letzte sichere Stand stehen, solange das Spiel die Buffs verschweigt oder jemand zu weit weg ist.
