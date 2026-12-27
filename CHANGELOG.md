@@ -1,5 +1,9 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.7.7 (27.12.2026)
+- **Behoben: Fehlermeldung vom Schutz-Helfer beim Laden** (Schutz-Helfer 0.1.4). Das Modul wollte das Kampflog mitlesen, das WoW Forever für Addons sperrt. Diese Abfrage ist entfernt.
+- Der Modus „Auto“ im Schutz-Helfer zählt Gegner über die Namensplaketten. Schalte die gegnerischen Namensplaketten dafür ein.
+
 ## 0.7.6 (24.12.2026)
 - **Behoben: Fehlermeldung vom Siegel-Helfer nach dem Einloggen** (Siegel-Helfer 1.4.3). Das Spiel sperrt an einer Stelle die Rückmeldung, wann der Wechsel- oder Zurück-Hinweis erscheint. Das Addon fängt die Sperre jetzt ab, Ton und Leuchten richten sich dann nach der eigenen Stapel-Zählung.
 
