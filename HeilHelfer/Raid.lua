@@ -1,5 +1,6 @@
 -- Heil-Helfer – Schlachtzugs-Modul
--- 8 Gruppen und eine Tank-Gruppe, jede einzeln verschiebbar. Benutzt WoWs
+-- NEU 1.5.0: Ein Fenster mit allen Gruppen und daneben das Tank-Fenster, beide
+-- verschiebbar. Die Groesse passt sich an 10, 20 und 40 Spieler an. Benutzt WoWs
 -- eigene Gruppenrahmen (SecureGroupHeader): Spieler erscheinen und
 -- verschwinden damit auch im Kampf zuverlaessig.
 
@@ -11,21 +12,27 @@ local A -- Schnittstelle aus HeilHelfer.lua (wird in R.Init gesetzt)
 
 -- Kachelgroessen je Ansicht
 local PRESETS = {
-  [10] = { w = 112, h = 40, pct = true },
-  [25] = { w = 92,  h = 34, pct = true },
-  [40] = { w = 76,  h = 30, pct = false },
+  [10] = { w = 132, h = 40, pct = true },
+  [20] = { w = 112, h = 36, pct = true },
+  [40] = { w = 100, h = 30, pct = false }, -- Prozent nur bei wenig Leben
 }
 local SPACING = 3
 local GROUP_GAP = 10
+local COLS = 4            -- hoechstens 4 Gruppen nebeneinander
+local PAD = 8             -- Rand des Fensters
+local TITLE_H = 20        -- Titelzeile
+local HEAD_H = 22         -- Kopfzeile einer Gruppe (Name und Segen-Knopf)
 local FLAT = "Interface\\Buttons\\WHITE8X8"
 
 local KEYS = { "tank", "1", "2", "3", "4", "5", "6", "7", "8" }
-local headers, anchors = {}, {}
+local headers, anchors = {}, {} -- anchors: "raid" (ganzes Fenster) und "tank"
+local win, tankBox              -- Hintergrund von Schlachtzugs- und Tank-Fenster
+local heads = {}                -- Gruppennamen im Fenster
 local tiles = {}          -- alle geschmueckten Kacheln (echte und Test-Kacheln)
 local dummies = {}        -- Test-Kacheln je Gruppe
 local rstate, rdirty = {}, {}
 local testRaid = nil
-local curPreset = 25
+local curPreset = 20
 local EMPTY = {}
 
 local function db() return HeilHelferDB end
@@ -41,9 +48,9 @@ end
 local function WantedPreset()
   if testRaid then return testRaid end
   local m = db().raidMode
-  if m == "10" or m == "25" or m == "40" then return tonumber(m) end
+  if m == "10" or m == "20" or m == "40" then return tonumber(m) end
   local n = GroupSize()
-  if n <= 10 then return 10 elseif n <= 25 then return 25 end
+  if n <= 10 then return 10 elseif n <= 20 then return 20 end
   return 40
 end
 
@@ -57,20 +64,39 @@ end
 
 local function DefaultPos(key, p)
   local x0, y0 = 300, -200
-  if key == "tank" then return x0 - (p.w + GROUP_GAP * 3), y0 end
-  local i = tonumber(key)
-  return x0 + (i - 1) * (p.w + GROUP_GAP), y0
+  if key == "tank" then return x0 - (p.w + PAD + GROUP_GAP * 2), y0 - TITLE_H end
+  return x0, y0
 end
 
 local function PlaceAnchor(a)
   a:ClearAllPoints()
-  local saved = db().raidPos and db().raidPos[a.key]
+  local pos = db().raidPos
+  local saved = pos and pos[a.key]
   if saved then
     a:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", saved[1], saved[2])
+  elseif a.key == "raid" and pos and pos["1"] then
+    -- Update von 1.4.x: Das Fenster erscheint dort, wo bisher Gruppe 1 stand
+    a:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pos["1"][1] - PAD, pos["1"][2] + TITLE_H + HEAD_H)
   else
     local x, y = DefaultPos(a.key, PRESETS[curPreset])
     a:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x, y)
   end
+end
+
+-- Hintergrund im Stil der Gruppenanzeige
+local function MakeBox(name, strata)
+  local f = CreateFrame("Frame", name, UIParent)
+  f:SetFrameStrata(strata)
+  f.decor = {}
+  local edge = f:CreateTexture(nil, "BACKGROUND", nil, -2)
+  edge:SetAllPoints()
+  edge:SetColorTexture(0.23, 0.26, 0.32, 0.9)
+  local bg = f:CreateTexture(nil, "BACKGROUND", nil, -1)
+  bg:SetPoint("TOPLEFT", 1, -1)
+  bg:SetPoint("BOTTOMRIGHT", -1, 1)
+  bg:SetColorTexture(0.06, 0.07, 0.09, 0.95)
+  f.decor[1], f.decor[2] = edge, bg
+  return f
 end
 
 local function MakeAnchor(key)
@@ -81,11 +107,12 @@ local function MakeAnchor(key)
   a.key = key
 
   local h = CreateFrame("Frame", nil, a)
-  h:SetPoint("BOTTOMLEFT", a, "TOPLEFT", 0, 3)
-  h:SetSize(76, 14)
+  if key == "tank" then h:SetPoint("BOTTOMLEFT", a, "TOPLEFT", -PAD + 1, 1) else h:SetPoint("TOPLEFT", a, "TOPLEFT", 1, -1) end
+  h:SetSize(76, TITLE_H - 2)
   local bg = h:CreateTexture(nil, "BACKGROUND")
   bg:SetAllPoints()
   bg:SetColorTexture(0.10, 0.12, 0.16, 0.95)
+  a.handleBg = bg
   local acc = h:CreateTexture(nil, "ARTWORK")
   acc:SetPoint("TOPLEFT")
   acc:SetPoint("BOTTOMLEFT")
@@ -93,8 +120,9 @@ local function MakeAnchor(key)
   if key == "tank" then acc:SetColorTexture(0.95, 0.78, 0.30, 1) else acc:SetColorTexture(0.35, 0.65, 1, 1) end
   local fs = h:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   fs:SetPoint("LEFT", 6, 0)
-  pcall(fs.SetFont, fs, STANDARD_TEXT_FONT, 9, "")
-  fs:SetText(GroupLabel(key))
+  pcall(fs.SetFont, fs, STANDARD_TEXT_FONT, 10, "")
+  fs:SetText(key == "raid" and A.T.SEC_RAID or GroupLabel(key))
+  a.title = fs
   h:EnableMouse(true)
   h:RegisterForDrag("LeftButton")
   h:SetScript("OnDragStart", function()
@@ -166,6 +194,13 @@ local function Decorate(b, secure)
   b.name:SetShadowColor(0, 0, 0, 0.9)
   b.name:SetShadowOffset(1, -1)
 
+  -- NEU 1.5.0: kleines Symbol vor dem Namen, sobald dein Segen drauf ist
+  b.bless = b.hp:CreateTexture(nil, "OVERLAY")
+  b.bless:SetSize(11, 11)
+  b.bless:SetPoint("LEFT", b.hp, "LEFT", 4, 0)
+  b.bless:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  b.bless:Hide()
+
   b.pct = b.hp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   b.pct:SetPoint("BOTTOMRIGHT", b.hp, "BOTTOMRIGHT", -2, 1)
   pcall(b.pct.SetFont, b.pct, STANDARD_TEXT_FONT, 9, "")
@@ -226,6 +261,11 @@ local function SizeTile(b, p)
   b.hp:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -(isz + 6), 5)
   pcall(b.name.SetFont, b.name, STANDARD_TEXT_FONT, p.h >= 34 and 11 or 10, "")
   b.name:SetPoint("RIGHT", b.hp, "RIGHT", -2, 0)
+  -- Heilung oben rechts, Prozent unten rechts: so bleibt der Name frei
+  if b.inc and b.inc.text then
+    b.inc.text:ClearAllPoints()
+    b.inc.text:SetPoint("TOPRIGHT", b.hp, "TOPRIGHT", -2, 0)
+  end
 end
 
 -- Klick-Belegung einer echten Kachel (nur ausserhalb des Kampfes)
@@ -298,7 +338,8 @@ local function MakeHeader(key)
     self:SetWidth(hdr:GetAttribute("tileW"))
     self:SetHeight(hdr:GetAttribute("tileH"))
   ]])
-  h:SetPoint("TOPLEFT", anchors[key], "TOPLEFT")
+  -- Platz: R.Layout (Gruppen) oder der Tank-Anker
+  h:SetPoint("TOPLEFT", anchors[key == "tank" and "tank" or "raid"], "TOPLEFT")
   return h
 end
 
@@ -342,6 +383,19 @@ local function FakeData(g, i)
   return d
 end
 
+-- Der erste Krieger im Raid-Test spielt den Schutzkrieger
+local function TestMember(g, i)
+  local d = FakeData(g, i)
+  d.g, d.index = g, (g - 1) * 5 + i
+  d.tank = d.class == "WARRIOR" and d.index <= #FAKE_CLASSES
+  return d
+end
+function R.TestMembers(n)
+  local list = {}
+  for k = 1, n do list[k] = TestMember(math.ceil(k / 5), (k - 1) % 5 + 1) end
+  return list
+end
+
 local function ShowDummies()
   for _, key in ipairs(KEYS) do
     dummies[key] = dummies[key] or {}
@@ -358,15 +412,15 @@ local function ShowDummies()
       local b = dummies[key][i]
       if i <= count then
         if not b then
-          b = CreateFrame("Button", nil, anchors[key])
+          b = CreateFrame("Button", nil, anchors[key == "tank" and "tank" or "raid"])
           Decorate(b, false)
           dummies[key][i] = b
         end
         SizeTile(b, p)
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", anchors[key], "TOPLEFT", 0, -((i - 1) * (p.h + SPACING)))
+        b:SetPoint("TOPLEFT", headers[key], "TOPLEFT", 0, -((i - 1) * (p.h + SPACING)))
         b.fake = (key == "tank") and { name = (A.IS_DE and "Tank " or "Tank ") .. i, class = "WARRIOR", pct = 0.45 + i * 0.2, mana = 0, aggro = true }
-          or FakeData(tonumber(key), i)
+          or TestMember(tonumber(key), i)
         b:Show()
       elseif b then
         b:Hide()
@@ -379,6 +433,40 @@ end
 ------------------------------------------------------------
 -- Layout, Sichtbarkeit, Belegung (nur ausserhalb des Kampfes)
 ------------------------------------------------------------
+-- Alle Gruppen im Fenster anordnen: besetzte zuerst, hoechstens 4 nebeneinander.
+-- Leere Gruppen bekommen die Plaetze dahinter. Stoesst im Kampf jemand in eine
+-- neue Gruppe, steht seine Kachel sofort dort, der Hintergrund folgt danach.
+local function Layout(p)
+  local used, n = {}, 0
+  if testRaid then
+    for g = 1, math.ceil(testRaid / 5) do used[g] = true end
+  else
+    for _, g in ipairs(ns.RaidSegen.Subgroups()) do if g >= 1 and g <= 8 then used[g] = true end end
+  end
+  local order = {}
+  for g = 1, 8 do if used[g] then n = n + 1; order[n] = g end end
+  for g = 1, 8 do if not used[g] then order[#order + 1] = g end end
+  local cw = p.w + GROUP_GAP
+  local rh = HEAD_H + 5 * (p.h + SPACING) + GROUP_GAP - SPACING
+  for i, g in ipairs(order) do
+    local x = PAD + ((i - 1) % COLS) * cw
+    local y = -(TITLE_H + math.floor((i - 1) / COLS) * rh)
+    local h = headers[tostring(g)]
+    h:ClearAllPoints()
+    h:SetPoint("TOPLEFT", anchors.raid, "TOPLEFT", x, y - HEAD_H)
+    heads[g]:ClearAllPoints()
+    heads[g]:SetPoint("TOPLEFT", win, "TOPLEFT", x + 1, y - 5)
+    heads[g]:SetShown(i <= n)
+    ns.RaidSegen.Place(g, win, i <= n and (x + p.w) or nil, y - 1)
+  end
+  local cols, rows = math.max(1, math.min(n, COLS)), math.max(1, math.ceil(n / COLS))
+  local w, hgt = PAD * 2 + cols * cw - GROUP_GAP, TITLE_H + rows * rh - GROUP_GAP + PAD
+  win:SetSize(w, hgt)
+  anchors.raid:SetSize(w, hgt) -- damit das ganze Fenster auf dem Bildschirm bleibt
+  anchors.raid.handle:SetWidth(w - 2)
+  anchors.tank.handle:SetWidth(p.w + PAD * 2 - 2)
+end
+
 function R.Sync()
   if not A or InCombatLockdown() then if A then A.SetPending() end return end
   local old = curPreset
@@ -408,6 +496,8 @@ function R.Sync()
     end
     RegisterStateDriver(h, "visibility", show)
   end
+  Layout(p)
+  RegisterStateDriver(win, "visibility", (mode == "party" and not testRaid and "hide") or (testRaid and "show") or "[group:raid] show; hide")
 
   -- Gruppenanzeige im Schlachtzug ausblenden
   if A.bar then
@@ -423,15 +513,38 @@ function R.Sync()
   end
   ShowDummies()
   R.ApplyLock()
+  ns.RaidSegen.Refresh()
 end
 
 function R.ApplyLock()
   if not A then return end
-  local unlocked = not db().locked or testRaid
-  local inRaid = A.plain(A.try(IsInRaid)) or (GroupSize() > 5)
-  for key, a in pairs(anchors) do
-    local active = (db().raidMode ~= "party") and (inRaid or testRaid) and (key ~= "tank" or db().raidTanks)
-    a.handle:SetShown(unlocked and active and true or false)
+  -- Die Titelzeile ist der Griff: nur entsperrt (oder im Test) fuer die Maus da
+  local unlocked = (not db().locked or testRaid) and true or false
+  for _, a in pairs(anchors) do
+    a.handle:EnableMouse(unlocked)
+    a.handleBg:SetAlpha(unlocked and 1 or 0)
+  end
+end
+
+-- Titel und Tank-Hintergrund nachfuehren (laeuft staendig, auch im Kampf)
+local function UpdateBoxes()
+  local active = R.Active()
+  anchors.raid.handle:SetShown(active)
+  if active then anchors.raid.title:SetText(A.T.RAID_TITLE:format(testRaid or GroupSize())) end
+  local n = 0
+  for _, b in ipairs(tiles) do
+    if b.tankTile == nil then
+      local par = b:GetParent()
+      b.tankTile = par == headers.tank or par == anchors.tank
+    end
+    if b.tankTile and b:IsVisible() then n = n + 1 end
+  end
+  local p = PRESETS[curPreset]
+  tankBox:SetShown(n > 0)
+  anchors.tank.handle:SetShown(n > 0 or (active and db().raidTanks and not db().locked) and true or false)
+  if n > 0 then tankBox:SetSize(p.w + PAD * 2, TITLE_H + n * (p.h + SPACING) - SPACING + PAD) end
+  for _, f in ipairs({ win, tankBox }) do
+    for _, t in ipairs(f.decor) do t:SetShown(db().showFrame ~= false) end
   end
 end
 
@@ -439,6 +552,8 @@ function R.ApplyScale()
   if not A or InCombatLockdown() then return end
   for _, a in pairs(anchors) do a:SetScale(db().scale) end
   for _, h in pairs(headers) do h:SetScale(db().scale) end
+  win:SetScale(db().scale)
+  tankBox:SetScale(db().scale)
 end
 
 function R.ResetPositions()
@@ -448,6 +563,7 @@ end
 
 function R.SetTest(n)
   testRaid = n
+  ns.RaidSegen.ResetTest()
   local ok, err = pcall(R.Sync)
   if not ok then A.ShowError("Raid-Test", err) end
 end
@@ -456,10 +572,15 @@ function R.GetTest() return testRaid end
 ------------------------------------------------------------
 -- Debuffs lesen
 ------------------------------------------------------------
-function R.MarkAura(unit) rdirty[unit] = true end
+function R.MarkAura(unit)
+  rdirty[unit] = true
+  ns.RaidSegen.Mark(unit)
+end
 
 function R.Scan(full)
   if not A then return end
+  local okS, errS = pcall(ns.RaidSegen.Scan)
+  if not okS and errS ~= R.blessErr then R.blessErr = errS; A.ShowError("Große Segen", errS) end
   local mine = rdirty.player
   for _, b in ipairs(tiles) do
     if b.secure and b:IsVisible() then
@@ -525,6 +646,14 @@ local function DrawTile(b, now, warns, seen)
     st = rstate[u] or EMPTY
   end
 
+  local tex = not dead and not offline and ns.RaidSegen.TileIcon(u, fake) or nil
+  if tex ~= b.blessTex then
+    b.blessTex = tex
+    if tex then b.bless:SetTexture(tex) end
+    b.bless:SetShown(tex ~= nil)
+    b.name:SetPoint("LEFT", b.hp, "LEFT", tex and 18 or 5, 0)
+  end
+
   if type(name) == "string" then b.name:SetText(name) elseif u then pcall(b.name.SetText, b.name, (UnitName(u))) end
   local cc = cls and RAID_CLASS_COLORS and RAID_CLASS_COLORS[cls]
 
@@ -539,7 +668,7 @@ local function DrawTile(b, now, warns, seen)
       b.hp:SetStatusBarColor(A.HealthColor(pct))
     end
     b.name:SetTextColor(1, 1, 1)
-    if p.pct then
+    if p.pct or (pct and pct * 100 < d.threshold) then
       if A.SetPctText then A.SetPctText(b.pct, pct, (not fake) and u or nil) else b.pct:SetText(pct and ("%d%%"):format(math.floor(pct * 100 + 0.5)) or "") end
     else
       b.pct:SetText("")
@@ -604,6 +733,7 @@ end
 
 function R.Draw(now, warns)
   if not A then return end
+  UpdateBoxes()
   local seen = {}
   local firstErr
   -- Tanks zuerst, damit ihre Warnungen vorne stehen
@@ -633,11 +763,24 @@ function R.Init(api)
   local d = db()
   if d.raidMode == nil then d.raidMode = "auto" end
   if d.raidTanks == nil then d.raidTanks = true end
+  if d.raidMode == "25" then d.raidMode = "20" end -- seit 1.5.0: Groessen 10, 20, 40
   curPreset = WantedPreset()
-  for _, key in ipairs(KEYS) do
+  for _, key in ipairs({ "tank", "raid" }) do
     anchors[key] = MakeAnchor(key)
     PlaceAnchor(anchors[key])
   end
+  win = MakeBox("HeilHelferRaidWindow", "LOW")
+  win:SetPoint("TOPLEFT", anchors.raid, "TOPLEFT")
+  tankBox = MakeBox("HeilHelferTankWindow", "LOW")
+  tankBox:SetPoint("TOPLEFT", anchors.tank, "TOPLEFT", -PAD, TITLE_H)
+  for g = 1, 8 do
+    local fs = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    pcall(fs.SetFont, fs, STANDARD_TEXT_FONT, 10, "")
+    fs:SetTextColor(0.61, 0.79, 1)
+    fs:SetText(GroupLabel(tostring(g)))
+    heads[g] = fs
+  end
+  ns.RaidSegen.Init(api, win)
   for _, key in ipairs(KEYS) do
     headers[key] = MakeHeader(key)
     PrecreateChildren(headers[key])

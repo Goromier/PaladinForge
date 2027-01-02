@@ -8,7 +8,7 @@
 local ADDON, ns = ...
 local HH = CreateFrame("Frame", "HeilHelferCore")
 
-local VERSION = "1.4.15"
+local VERSION = "1.5.0"
 ns.TonPfad = "Interface\\AddOns\\HeilHelfer\\Sounds\\"  -- fuer Bannton.lua
 local DISCORD = "https://discord.gg/uEaAeNwx8R"
 
@@ -60,8 +60,9 @@ local T_DE = {
   ONLY_PALADIN = "Nur für Paladine aktiv.",
   W_DISP = "LÄUTERN: %s", W_MOVE = "FREIHEIT: %s", CD = "  (Abklingzeit)",
   SEC_RAID = "Schlachtzug", RAIDMODE = "Anzeige-Modus:", O_raidTanks = "Eigene Tank-Gruppe (Haupttanks und Tank-Rolle)",
-  RM_auto = "Automatisch", RM_party = "Nur Gruppe (5)", RM_10 = "Raid 10", RM_25 = "Raid 25", RM_40 = "Raid 40",
-  RAIDTEST = "Raid-Test", RAIDTEST_ON = "Fake-Schlachtzug mit %d Spielern – Gruppen am Griff einzeln verschieben. Endet automatisch im Kampf.",
+  RM_auto = "Automatisch", RM_party = "Nur Gruppe (5)", RM_10 = "Raid 10", RM_20 = "Raid 20", RM_40 = "Raid 40",
+  RAIDTEST = "Raid-Test", RAIDTEST_ON = "Fake-Schlachtzug mit %d Spielern – Fenster an der Titelzeile verschieben. Endet automatisch im Kampf.",
+  RAID_TITLE = "Schlachtzug · %d Spieler", RAIDBLESS_BTN = "Große Segen",
   SEC_LH = "Läutern-Modul",
   O_lhEnabled = "Läutern-Modul aktiv (Symbole neben den Balken)",
   O_poison = "Gift (Läutern)", O_disease = "Krankheit (Läutern)",
@@ -95,7 +96,10 @@ local T_DE = {
   WN_HINT = "Jederzeit wieder öffnen mit /hh neu",
   VOLUME = "Lautstärke Warnton:",
   VOLUME_TIP = "Loslassen spielt den Ton zur Probe. Bei 100 % kommt der Originalton des Spiels. Darunter bekommt das Läutern einen eigenen Ton, weil das Spiel den Originalton dort nicht leiser abspielen kann. Im Kampf geändert, gilt der neue Wert für das Läutern erst nach dem Kampf.",
-  WN_TEXT = "|cffffd100Neu in 1.4.15: Lautstärke-Regler für den Warnton|r\n"
+  WN_TEXT = "|cffffd100Neu in 1.5.0: Ein Fenster für den ganzen Schlachtzug|r\n"
+    .. "Alle Gruppen stehen jetzt in einem Fenster statt einzeln. Es passt seine Größe an 10, 20 oder 40 Spieler an, im Kampf erst danach. Das Tank-Fenster bleibt getrennt. Verschieben: an der Titelzeile ziehen.\n"
+    .. "Jede Gruppe hat einen Knopf für die Großen Segen. Ein Klick segnet die nächste Klasse, der noch ein Segen fehlt, die Zahl zeigt den Rest. Rechtsklick wählt Macht, Weisheit oder Könige. Welche Klasse was bekommt, stellst du mit /hh segen ein.\n\n"
+    .. "|cffffd100Neu in 1.4.15: Lautstärke-Regler für den Warnton|r\n"
     .. "Im Menü (/hh) unter „Warnton“ stellst du die Lautstärke von 10 bis 100 % ein. Unter 100 % kommt beim Läutern ein eigener Ton, weil das Spiel den Originalton dort nicht leiser abspielen kann.\n\n"
     .. "|cffffd100Behoben in 1.4.14: Warnton und Segen-Anzeige im Kampf|r\n"
     .. "Der Warnton beim Läutern blieb im Kampf stumm. Jetzt spielt das Spiel den Ton selbst: Das Addon meldet dafür schon vor dem Kampf alle bekannten Gifte, Krankheiten und Magie-Debuffs an.\n"
@@ -159,8 +163,9 @@ local T_EN = {
   ONLY_PALADIN = "Only active for Paladins.",
   W_DISP = "PURIFY: %s", W_MOVE = "FREEDOM: %s", CD = "  (cooldown)",
   SEC_RAID = "Raid", RAIDMODE = "Display mode:", O_raidTanks = "Separate tank group (main tanks and tank role)",
-  RM_auto = "Automatic", RM_party = "Party only (5)", RM_10 = "Raid 10", RM_25 = "Raid 25", RM_40 = "Raid 40",
-  RAIDTEST = "Raid test", RAIDTEST_ON = "Fake raid with %d players – drag each group by its handle. Ends automatically in combat.",
+  RM_auto = "Automatic", RM_party = "Party only (5)", RM_10 = "Raid 10", RM_20 = "Raid 20", RM_40 = "Raid 40",
+  RAIDTEST = "Raid test", RAIDTEST_ON = "Fake raid with %d players – drag the windows by their title. Ends automatically in combat.",
+  RAID_TITLE = "Raid · %d players", RAIDBLESS_BTN = "Gr. Blessings",
   SEC_LH = "Purify module",
   O_lhEnabled = "Purify module active (icons next to the bars)",
   O_poison = "Poison (Purify)", O_disease = "Disease (Purify)",
@@ -194,7 +199,10 @@ local T_EN = {
   WN_HINT = "Open it again anytime with /hh new",
   VOLUME = "Warning volume:",
   VOLUME_TIP = "Release to hear a preview. At 100 % you get the original game sound. Below that, dispel warnings use the addon's own sound, because the game cannot play the original one more quietly there. If changed in combat, dispel warnings use the new value after combat.",
-  WN_TEXT = "|cffffd100New in 1.4.15: volume slider for the warning sound|r\n"
+  WN_TEXT = "|cffffd100New in 1.5.0: one window for the whole raid|r\n"
+    .. "All groups now share one window instead of separate frames. It fits itself to 10, 20 or 40 players, in combat only afterwards. The tank window stays separate. To move a window, drag its title.\n"
+    .. "Every group has a button for Greater Blessings. A click blesses the next class that still needs one, the number shows what is left. Right-click picks Might, Wisdom or Kings. Use /hh blessings to set which class gets what.\n\n"
+    .. "|cffffd100New in 1.4.15: volume slider for the warning sound|r\n"
     .. "Set the volume from 10 to 100 % in the menu (/hh), below the warning sound option. Below 100 %, dispel warnings use the addon's own sound, because the game cannot play the original one more quietly there.\n\n"
     .. "|cffffd100Fixed in 1.4.14: warning sound and blessing icons in combat|r\n"
     .. "The dispel warning sound stayed silent in combat. Now the game plays it: before combat, the addon registers all known poisons, diseases and magic debuffs.\n"
@@ -2640,7 +2648,7 @@ local function BuildOptions()
   -- Schlachtzug
   y = y - 34
   Header(T.SEC_RAID)
-  local MODES = { "auto", "party", "10", "25", "40" }
+  local MODES = { "auto", "party", "10", "20", "40" }
   local mfs = opt:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   mfs:SetPoint("TOPLEFT", cx + 22, y - 5)
   mfs:SetText(T.RAIDMODE)
@@ -2663,20 +2671,26 @@ local function BuildOptions()
   y = y - 28
   Check("raidTanks", function() Sync() end)
   local rt = CreateFrame("Button", nil, opt, "UIPanelButtonTemplate")
-  rt:SetSize(110, 22)
+  rt:SetSize(88, 22)
   rt:SetPoint("TOPLEFT", cx + 20, y - 2)
   rt:SetText(T.RAIDTEST .. " 10")
   rt:SetScript("OnClick", function() SlashCmdList.HEILHELFER("test 10"); RefreshOptions() end)
   local rt2 = CreateFrame("Button", nil, opt, "UIPanelButtonTemplate")
-  rt2:SetSize(110, 22)
+  rt2:SetSize(88, 22)
   rt2:SetPoint("LEFT", rt, "RIGHT", 6, 0)
-  rt2:SetText(T.RAIDTEST .. " 25")
-  rt2:SetScript("OnClick", function() SlashCmdList.HEILHELFER("test 25"); RefreshOptions() end)
+  rt2:SetText(T.RAIDTEST .. " 20")
+  rt2:SetScript("OnClick", function() SlashCmdList.HEILHELFER("test 20"); RefreshOptions() end)
   local rt3 = CreateFrame("Button", nil, opt, "UIPanelButtonTemplate")
-  rt3:SetSize(110, 22)
+  rt3:SetSize(88, 22)
   rt3:SetPoint("LEFT", rt2, "RIGHT", 6, 0)
   rt3:SetText(T.RAIDTEST .. " 40")
   rt3:SetScript("OnClick", function() SlashCmdList.HEILHELFER("test 40"); RefreshOptions() end)
+  -- NEU 1.5.0: welche Klasse bekommt welchen Großen Segen?
+  local rb = CreateFrame("Button", nil, opt, "UIPanelButtonTemplate")
+  rb:SetSize(104, 22)
+  rb:SetPoint("LEFT", rt3, "RIGHT", 6, 0)
+  rb:SetText(T.RAIDBLESS_BTN)
+  rb:SetScript("OnClick", function() ns.RaidSegen.ToggleWindow() end)
 
   -- NEU 1.4.4: Wiederbeleben
   y = y - 34
@@ -2841,7 +2855,8 @@ local function Help()
   Print("Version " .. VERSION .. " von Goromier")
   Print("/hh  – Menü öffnen")
   Print("/hh test  – Beispielwerte anzeigen (zum Verschieben und Ausprobieren)")
-  Print("/hh test 10  /  25  /  40  – Fake-Schlachtzug anzeigen, Gruppen einzeln verschieben")
+  Print("/hh test 10  /  20  /  40  – Fake-Schlachtzug anzeigen und das Fenster verschieben")
+  Print("/hh segen  – festlegen, welche Klasse welchen Großen Segen bekommt")
   Print("/hh sperren  /  /hh entsperren  – Fenster festmachen oder verschiebbar machen")
   Print("/hh groesse 1.2  – alles größer oder kleiner (0.5 bis 2)")
   Print("/hh check  – prüft, ob das Spiel die Lebenspunkte lesen lässt")
@@ -2957,10 +2972,13 @@ SlashCmdList.HEILHELFER = function(msg)
     OpenOptions()
   elseif cmd == "hilfe" or cmd == "help" then
     Help()
+  elseif cmd == "segen" or cmd == "blessings" then
+    ns.RaidSegen.ToggleWindow()
   elseif cmd == "test" then
     if InCombatLockdown() then Print(T.AFTERCOMBAT) return end
     local n = tonumber((arg or ""):match("(%d+)"))
-    if n == 10 or n == 25 or n == 40 then
+    if n == 25 then n = 20 end
+    if n == 10 or n == 20 or n == 40 then
       -- Fake-Schlachtzug zum Ausprobieren und Verschieben der Gruppen
       if testMode then SetTestMode(false) end
       local cur = ns.Raid.GetTest()
@@ -3212,6 +3230,7 @@ HH:SetScript("OnEvent", function(self, event, ...)
       HealthColor = HealthColor, bar = bar, ShowError = ShowError,
       MakeIncBars = MakeIncBars, DrawInc = DrawInc, AddIncText = AddIncText, NoteClick = NoteClick, SecretLowAlpha = SecretLowAlpha,
       SetPending = function() HH.pending = true end,
+      Knows = Knows, DisplayName = DisplayName, BLESS_TEX = BLESS_TEX, Print = Print,
     })
     if okR then ns.Raid.ready = true else ShowError("Schlachtzug", errR) end
 

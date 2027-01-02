@@ -1,5 +1,10 @@
 # Addon Schmiede: Paladin (Paladin Forge)
 
+## 0.8.0 (02.01.2027)
+- **Neu: Ein Fenster für den ganzen Schlachtzug** (Heil-Helfer 1.5.0). Alle Gruppen stehen zusammen in einem Fenster, das sich an 10, 20 und 40 Spieler anpasst. Das Tank-Fenster bleibt eigenständig. Das neue Fenster erscheint dort, wo bisher Gruppe 1 stand.
+- **Neu: Knopf für Große Segen an jeder 5er-Gruppe.** Ein Linksklick segnet die nächste Klasse, der ihr Segen fehlt. Ein Rechtsklick wählt Macht, Weisheit oder Könige. Schutzkrieger (Haupttank oder Tank-Rolle) bekommen Könige. Welche Klasse welchen Segen bekommt, stellst du mit `/hh segen` ein.
+- Nach dem Update das Spiel ganz neu starten, `/reload` reicht nicht.
+
 ## 0.7.7 (27.12.2026)
 - **Behoben: Fehlermeldung vom Schutz-Helfer beim Laden** (Schutz-Helfer 0.1.4). Das Modul wollte das Kampflog mitlesen, das WoW Forever für Addons sperrt. Diese Abfrage ist entfernt.
 - Der Modus „Auto“ im Schutz-Helfer zählt Gegner über die Namensplaketten. Schalte die gegnerischen Namensplaketten dafür ein.
