@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Heil-Helfer
-## Notes: Party and raid heal frames for Paladins: health and mana bars, incoming heals, click-to-heal with free mouse bindings, low health warning, aggro and range display, movable raid groups with a tank group – plus Purify/Cleanse and Blessing of Freedom icons. Command: /hh
-## Notes-deDE: Gruppen- und Schlachtzugsanzeige für Paladine: Lebens- und Manabalken, eingehende Heilung, Heilen per Mausklick, Warnung bei wenig Leben, Aggro und Reichweite, einzeln verschiebbare Raid-Gruppen mit Tank-Gruppe – dazu Läutern- und Freiheit-Symbole. Befehl: /hh
+## Notes: Party and raid heal frames for Paladins: health and mana bars, incoming heals, click-to-heal with free mouse bindings, low health warning, aggro and range display, one raid window that fits 10, 20 or 40 players with Greater Blessing buttons, a separate tank window – plus Purify/Cleanse and Blessing of Freedom icons. Command: /hh
+## Notes-deDE: Gruppen- und Schlachtzugsanzeige für Paladine: Lebens- und Manabalken, eingehende Heilung, Heilen per Mausklick, Warnung bei wenig Leben, Aggro und Reichweite, ein Schlachtzugsfenster für 10, 20 oder 40 Spieler mit Knöpfen für Große Segen, eigenes Tank-Fenster – dazu Läutern- und Freiheit-Symbole. Befehl: /hh
 ## Author: Goromier
-## Version: 1.4.15
+## Version: 1.5.0
 ## X-Curse-Project-ID: 1836626
 ## SavedVariablesPerCharacter: HeilHelferDB
 
@@ -11,4 +11,5 @@ Laeutern.lua
 BannDaten.lua
 Bannton.lua
 Raid.lua
+RaidSegen.lua
 HeilHelfer.lua
